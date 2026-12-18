@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<!-- 配車調整アプリ画面 GitHub Pages版 更新: 2026-12-18 版
+     変更: シンプル表示／席出せます緑・乗せてほしいオレンジ／
+     家庭選択プレースホルダー／乗せてほしい人数入力／
+     練習日追加・実施済みは管理者モードのみ -->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>配車調整</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, sans-serif; margin: 0; background: #fff; color: #222; }
+  .wrap { max-width: 480px; margin: 0 auto; padding: 14px; }
+  h1 { font-size: 17px; margin: 0; }
+  .head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .help { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid #2e7d32;
+          background: #fff; color: #2e7d32; font-size: 15px; font-weight: bold; cursor: pointer; }
+  .formhead { display: flex; justify-content: space-between; align-items: center; }
+  .close { border: none; background: none; font-size: 20px; color: #888; cursor: pointer; padding: 0 4px; }
+  .tabs { display: flex; border: 1px solid #ccc; border-radius: 8px; overflow: hidden; margin-bottom: 14px; }
+  .tabs button { flex: 1; padding: 9px; border: none; background: #fff; font-size: 14px; cursor: pointer; }
+  .tabs button.on { background: #2e7d32; color: #fff; font-weight: bold; }
+  .card { border: 1px solid #ddd; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+  .card h2 { font-size: 15px; margin: 0 0 2px; }
+  .meta { font-size: 12px; color: #888; margin-bottom: 8px; }
+  .line { font-size: 14px; line-height: 1.9; }
+  .about .line { line-height: 1.8; margin-bottom: 16px; }
+  .about .line:last-child { margin-bottom: 0; }
+  .about b { display: inline-block; margin-bottom: 4px; font-size: 15px; }
+  .warn { color: #b8860b; font-weight: bold; }
+  .btns { display: flex; gap: 8px; margin-top: 10px; }
+  .btns button { flex: 1; padding: 11px; border-radius: 8px; font-size: 15px;
+                 cursor: pointer; border: none; font-weight: bold; }
+  .green { background: #2e7d32; color: #fff; }
+  .orange { background: #ef6c00; color: #fff; }
+  .plain { background: #fff; color: #2e7d32; border: 1.5px solid #2e7d32 !important; }
+  .small { font-size: 12px; padding: 4px 10px; border-radius: 999px;
+           border: 1px solid #2e7d32; background: #fff; color: #2e7d32; cursor: pointer; }
+  .cancel { font-size: 12px; padding: 4px 10px; border-radius: 999px;
+            border: 1px solid #ccc; background: #fff; color: #888; cursor: pointer; }
+  select, input { font-size: 15px; padding: 10px; border-radius: 8px; border: 1px solid #ccc;
+                  width: 100%; margin: 4px 0 10px; background: #fff; }
+  label { font-size: 13px; color: #555; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  td, th { padding: 6px 4px; border-bottom: 1px solid #eee; text-align: left; }
+  .plus { color: #2e7d32; }
+  .minus { color: #c62828; }
+  .admin { text-align: center; margin: 4px 0 12px; }
+  .admin a { color: #bbb; font-size: 12px; text-decoration: none; }
+  #form { display: none; }
+  .row { display: flex; justify-content: space-between; align-items: center;
+         font-size: 14px; line-height: 1.9; }
+  .rider { padding-left: 22px; color: #444; }
+  #saving { display: none; position: fixed; inset: 0; z-index: 10;
+            background: rgba(255,255,255,.6); }
+  #saving div { position: absolute; left: 50%; top: 50%;
+            transform: translate(-50%,-50%);
+            background: #333; color: #fff; font-size: 14px;
+            padding: 12px 28px; border-radius: 999px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head"><h1>配車調整</h1>
+    <button class="help" onclick="toggleAbout()" aria-label="このアプリについて">?</button></div>
+  <div id="about"></div>
+  <div class="tabs">
+    <button id="tabRecruit" class="on" onclick="showTab('recruit')">募集</button>
+    <button id="tabSettle" onclick="showTab('settle')">精算</button>
+  </div>
+  <div id="form" class="card"></div>
+  <div id="main">読み込み中…</div>
+  <div id="saving"><div>保存中…</div></div>
+</div>
+
+<script>
+// GitHub Pages版: データの読み書きはApps Scriptの窓口へ問い合わせる
+var API_URL = 'https://script.google.com/macros/s/AKfycbzvnA0JtGvGkP2kV2E_opGhI2HZwJKxyASHUJX-jAexzgFZhRAXrYyYbs9LSswgeibp/exec';
+function apiCall(fn, args, onOk, onErr){
+  fetch(API_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body: JSON.stringify({fn:fn, args:args})})
+  .then(function(r){ return r.json(); })
+  .then(function(j){ if(j && j.error){ onErr(new Error(j.error)); } else { onOk(j); } })
+  .catch(function(e){ onErr(e); });
+}
+var google = { script: { get run(){
+  var ok=function(){}, err=function(e){ alert(e && e.message || e); };
+  var runner = {
+    withSuccessHandler:function(f){ ok=f; return runner; },
+    withFailureHandler:function(f){ err=f; return runner; }
+  };
+  ['getData','addEvent','addEntry','deleteEntry','assign','unassign','completeEvent'].forEach(function(fn){
+    runner[fn]=function(){ apiCall(fn, Array.prototype.slice.call(arguments), ok, err); };
+  });
+  return runner;
+}}};
+</script>
+<script>
+var D = null, tab = 'recruit';
+var WD = ['日','月','火','水','木','金','土'];
+
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function fmtDate(d){
+  var p = d.split('-');
+  if (p.length !== 3) return d;
+  var wd = WD[new Date(Number(p[0]), Number(p[1])-1, Number(p[2])).getDay()];
+  return Number(p[1]) + '/' + Number(p[2]) + '（' + wd + '）';
+}
+function deadlineOf(dateStr, daysBefore){
+  var p = dateStr.split('-');
+  var d = new Date(Number(p[0]), Number(p[1])-1, Number(p[2]) - daysBefore);
+  return (d.getMonth()+1) + '/' + d.getDate() + '（' + WD[d.getDay()] + '）';
+}
+function deadlinePassed(dateStr, daysBefore){
+  var p = dateStr.split('-');
+  var d = new Date(Number(p[0]), Number(p[1])-1, Number(p[2]) - daysBefore);
+  var today = new Date();
+  today = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  return today > d;
+}
+function deadlineHtml(dateStr, daysBefore, label, color){
+  if (deadlinePassed(dateStr, daysBefore))
+    return '<span style="color:#bbb">' + label + ' ' + deadlineOf(dateStr, daysBefore) + 'まで（〆切済み）</span>';
+  return '<span style="color:' + color + ';font-weight:bold">' + label + '</span> '
+       + deadlineOf(dateStr, daysBefore) + 'まで';
+}
+function priceOf(place){
+  var y = 500;
+  D.places.forEach(function(p){ if (p.name === place) y = p.yen; });
+  return y;
+}
+function myFamily(){
+  try { return localStorage.getItem('soccer_myFamily') || ''; } catch(e){ return ''; }
+}
+function showTab(t){ tab = t;
+  document.getElementById('tabRecruit').className = t==='recruit' ? 'on' : '';
+  document.getElementById('tabSettle').className = t==='settle' ? 'on' : '';
+  render();
+}
+function load(){ google.script.run.withSuccessHandler(function(d){ D = d; render(); }).getData(); }
+var pending = 0;
+function saving(on){
+  pending += on ? 1 : -1;
+  if (pending < 0) pending = 0;
+  document.getElementById('saving').style.display = pending ? 'block' : 'none';
+}
+function after(d){ saving(false); D = d; render(); }
+function onError(e){ saving(false); alert(e.message || 'エラーが発生しました'); load(); }
+function run(){ saving(true);
+  return google.script.run.withSuccessHandler(after).withFailureHandler(onError); }
+function render(){
+  if (!D) return;
+  document.getElementById('main').innerHTML =
+    tab==='recruit' ? recruitHtml() : settleHtml();
+  document.getElementById('about').innerHTML = window.showAbout ? aboutHtml() : '';
+}
+function toggleAbout(){ window.showAbout = !window.showAbout; render(); }
+function aboutHtml(){
+  var h = '<div class="card about"><div class="formhead"><h2>このアプリについて</h2>'
+        + '<button class="close" onclick="toggleAbout()">×</button></div>'
+    + '<div class="line">サッカーの送迎調整と、ガソリン代・駐車場代などの実費分担を、月ごとに精算するためのアプリです。</div>'
+    + '<div class="line"><b>使い方</b><br>'
+    + '1. 運転できる家庭が「席出せます」を登録<br>'
+    + '2. 乗りたい家庭が「乗せてほしい」を登録<br>'
+    + '3. 未決定の家庭を、空きのある車に割り当てて確定</div>'
+    + '<div class="line"><b>締切の目安</b><br>'
+    + '・乗せてほしい：練習日の3日前 21時まで<br>'
+    + '・席出せます：練習日の2日前 21時まで<br>'
+    + '・割り当て：前日21時までに、運転する家庭が行います<br>'
+    + '締切を過ぎた場合は、LINEで個別にご相談ください。</div>'
+    + '<div class="line"><b>金額の決まり方</b><br>'
+    + 'ガソリン代の実費を目安に、場所ごとに決めています'
+    + '（燃費10km/L、ガソリン180円/Lで計算）。<br>'
+    + '・和光スポーツアイランド：赤塚小から約5km・約20分。往復約10kmで約180円 → 切り上げて往復200円<br>'
+    + '・道満サッカー場：約6km・約25分。往復約12kmで約220円 → 切り上げて往復300円<br>'
+    + '・秋ヶ瀬公園：約10km・約35分。往復約20kmで約360円 → 切り上げて往復400円<br>'
+    + '・高島平サッカー場：約4km・約15分。往復約8kmで約140円 → 切り上げて往復200円<br>'
+    + '・惣右衛門公園サッカー場：約7km・約25分。往復約14kmで約250円 → 切り上げて往復300円<br>'
+    + '片道は半額です。金額は家庭単位で、乗る人数によらず同額です。</div>'
+    + '<div class="line"><b>駐車場代・高速代</b><br>'
+    + '乗り合いで行く場合の駐車場代と、練習試合での高速代はクラブが負担します。'
+    + '領収書をもらっておけば精算できます。毎月でも可能ですが、'
+    + '金額が小さいので、まとめてどこかで精算する形でも大丈夫です。</div>'
+    + '<div class="line"><b>精算</b><br>'
+    + '月ごとに差引を計算し、「誰が誰にいくら払うか」の目安を表示します。家庭同士で直接精算してください。</div>'
+    + '<div class="line"><b>乗車時のマナー</b><br>'
+    + '運転する家庭は、子どもたちを預かる責任を引き受けてくれています。'
+    + '車内では次のマナーにご協力ください。<br>'
+    + '・きちんと前を向いて座る（立ち歩き・席の移動はしない）<br>'
+    + '・シートベルトを必ず着用する（特に高速道路）<br>'
+    + '・車内でのお菓子は控える<br>'
+    + '・シートを汚さないよう気をつける<br>'
+    + '・乗せてもらったら、きちんとお礼を言う</div>'
+    + '<div class="line"><b>お願い</b><br>'
+    + 'これは実費の分担で、運転の対価ではありません。参加は任意です。'
+    + 'アプリを使わず、個別に調整しても構いません。</div>'
+    + '</div>';
+  return h;
+}
+
+function recruitHtml(){
+  var h = '';
+  var today = new Date();
+  var todayStr = today.getFullYear() + '-'
+    + ('0' + (today.getMonth()+1)).slice(-2) + '-' + ('0' + today.getDate()).slice(-2);
+  var past = D.events.filter(function(ev){ return ev.date < todayStr; });
+  var future = D.events.filter(function(ev){ return ev.date >= todayStr; });
+  if (past.length)
+    h += '<div class="admin"><a href="#" onclick="window.showPast=!window.showPast;render();return false;">'
+       + (window.showPast ? '過去の練習日を非表示' : '過去の練習日（' + past.length + '件）を表示')
+       + '</a></div>';
+  var events = window.showPast ? D.events : future;
+  var assignOf = {};
+  D.assignments.forEach(function(a){ assignOf[a.requestId] = a.offerId; });
+  events.forEach(function(ev){
+    var offers = D.entries.filter(function(e){ return e.eventId===ev.id && e.type==='offer'; });
+    var reqs = D.entries.filter(function(e){ return e.eventId===ev.id && e.type==='request'; });
+    var undecided = reqs.filter(function(r){ return !assignOf[r.id]; });
+    var pl = null;
+    D.places.forEach(function(p){ if (p.name === ev.place) pl = p; });
+    h += '<div class="card"><h2>' + fmtDate(ev.date) + ' ' + esc(ev.place)
+       + (ev.status==='実施済み' ? '（実施済み）' : '') + '</h2>'
+       + '<div class="meta">'
+       + (ev.meetTime ? '集合 ' + esc(ev.meetTime) + '・' : '')
+       + (ev.practiceTime ? '練習 ' + esc(ev.practiceTime) + '・' : '')
+       + (pl && (pl.distance || pl.travel)
+            ? '赤塚小から' + esc(pl.distance) + (pl.distance && pl.travel ? '・' : '') + esc(pl.travel) + '・' : '')
+       + (priceOf(ev.place) > 0 ? priceOf(ev.place) + '円（往復）' : '近いため配車は無しです')
+       + (ev.deadline ? '・〆切' + fmtDate(ev.deadline) : '') + '</div>'
+       + (ev.status!=='実施済み' && priceOf(ev.place) > 0
+            ? '<div style="font-size:13px;margin-bottom:8px">'
+              + (deadlinePassed(ev.date, 1)
+                  ? '<span style="color:#bbb">割り当て日：' + deadlineOf(ev.date, 1) + '（済み）</span>'
+                  : '割り当て日：' + deadlineOf(ev.date, 1))
+              + '</div>' : '');
+    offers.forEach(function(o){
+      var riders = reqs.filter(function(r){ return assignOf[r.id]===o.id; });
+      var used = riders.reduce(function(sum, r){ return sum + r.seats; }, 0);
+      var left = Math.max(0, o.seats - used);
+      h += '<div class="row"><span>🚗 ' + esc(o.family)
+         + '（残り' + left + '席・' + esc(o.leg) + '）</span>'
+         + (ev.status!=='実施済み'
+              ? '<button class="cancel" onclick="delEntry(' + o.id + ')">取消</button>' : '')
+         + '</div>';
+      riders.forEach(function(r){
+        h += '<div class="row rider"><span>└ ' + esc(r.family)
+           + (r.detail ? ' ' + esc(r.detail) : r.seats + '人')
+           + '（' + esc(r.leg) + '）</span>'
+           + (ev.status!=='実施済み'
+                ? '<button class="cancel" onclick="delEntry(' + r.id + ')">取消</button>' : '')
+           + '</div>';
+      });
+    });
+    undecided.forEach(function(r){
+      h += '<div class="row"><span><span style="color:#2e7d32;font-weight:bold">乗せてほしい</span> '
+         + esc(r.family)
+         + (r.detail ? ' ' + esc(r.detail) : r.seats + '人')
+         + '（' + esc(r.leg) + '）</span>'
+         + '<button class="cancel" onclick="delEntry(' + r.id + ')">取消</button></div>';
+      var avail = offers.filter(function(o){
+        var used = reqs.filter(function(x){ return assignOf[x.id]===o.id; })
+                       .reduce(function(sum, x){ return sum + x.seats; }, 0);
+        return o.seats - used >= r.seats;
+      });
+      if (avail.length){
+        h += '<div class="rider" style="line-height:2">';
+        avail.forEach(function(o){
+          h += '<button class="small" onclick="doAssign(' + r.id + ',' + o.id + ')">'
+             + esc(o.family) + 'に割当</button> ';
+        });
+        h += '</div>';
+      } else if (offers.length){
+        h += '<div class="rider meta">空きのある車がありません</div>';
+      }
+    });
+    if (ev.status !== '実施済み' && priceOf(ev.place) > 0){
+      h += '<div class="btns"><button class="green" onclick="entryForm(' + ev.id + ',\'request\')">乗せてほしい</button>'
+         + '<button class="orange" onclick="entryForm(' + ev.id + ',\'offer\')">席出せます</button></div>'
+         + '<div style="display:flex;gap:8px;font-size:12px;text-align:center;margin-top:4px">'
+         + '<div style="flex:1">' + (deadlinePassed(ev.date, 3)
+              ? '<span style="color:#bbb">' + deadlineOf(ev.date, 3) + 'まで（〆切済み）</span>'
+              : deadlineOf(ev.date, 3) + 'まで') + '</div>'
+         + '<div style="flex:1">' + (deadlinePassed(ev.date, 2)
+              ? '<span style="color:#bbb">' + deadlineOf(ev.date, 2) + 'まで（〆切済み）</span>'
+              : deadlineOf(ev.date, 2) + 'まで') + '</div></div>';
+      if (window.adminMode)
+        h += '<div class="btns"><button class="plain" onclick="completeEv(' + ev.id + ')">実施済みにする</button></div>';
+      if (window.formEvent === ev.id) h += formHtml(ev.id, window.formType);
+    }
+    h += '</div>';
+  });
+  if (!window.adminMode){
+    h += '<div class="admin"><a href="#" onclick="adminOn();return false;">管理者</a></div>';
+    return h;
+  }
+  h += '<div class="card"><h2>練習日を追加</h2>'
+     + '<label>日付</label><input type="date" id="evDate">'
+     + '<label>場所</label><select id="evPlace">'
+     + D.places.map(function(p){ return '<option>' + esc(p.name) + '</option>'; }).join('') + '</select>'
+     + '<label>集合時刻（例 7:50）</label><input type="text" id="evTime">'
+     + '<label>練習時間（例 10:00〜12:00）</label><input type="text" id="evPractice">'
+     + '<label>調整〆切（任意）</label><input type="date" id="evDeadline">'
+     + '<div class="btns"><button class="green" onclick="addEv()">追加</button></div></div>';
+  return h;
+}
+
+function settleHtml(){
+  var months = {};
+  D.records.forEach(function(r){ months[r.date.slice(0,7)] = true; });
+  var ms = Object.keys(months).sort().reverse();
+  if (!ms.length) return '<div class="card">まだ記録がありません。</div>';
+  var sel = window.settleMonth && ms.indexOf(window.settleMonth) >= 0 ? window.settleMonth : ms[0];
+  var h = '<select onchange="window.settleMonth=this.value;render()">'
+    + ms.map(function(m){
+        return '<option value="' + m + '"' + (m===sel ? ' selected' : '') + '>'
+             + m.replace('-', '年') + '月</option>'; }).join('')
+    + '</select>';
+  [sel].forEach(function(m){
+    var bal = {};
+    D.families.forEach(function(f){ bal[f] = 0; });
+    D.records.filter(function(r){ return r.date.slice(0,7)===m; }).forEach(function(r){
+      bal[r.driver] = (bal[r.driver]||0) + r.amount;
+      bal[r.rider] = (bal[r.rider]||0) - r.amount;
+    });
+    var names = Object.keys(bal).filter(function(f){ return bal[f]!==0; })
+      .sort(function(a,b){ return bal[b]-bal[a]; });
+    var debtors = names.filter(function(f){ return bal[f]<0; })
+      .map(function(f){ return { name:f, amt:-bal[f] }; });
+    var creditors = names.filter(function(f){ return bal[f]>0; })
+      .map(function(f){ return { name:f, amt:bal[f] }; });
+    var pays = [], i = 0, j = 0;
+    while (i < debtors.length && j < creditors.length){
+      var x = Math.min(debtors[i].amt, creditors[j].amt);
+      pays.push(debtors[i].name + ' → ' + creditors[j].name + ' ' + x.toLocaleString() + '円');
+      debtors[i].amt -= x; creditors[j].amt -= x;
+      if (!debtors[i].amt) i++;
+      if (!creditors[j].amt) j++;
+    }
+    var label = m.replace('-', '年') + '月';
+    h += '<div class="card"><h2>' + label + '</h2><table>';
+    names.forEach(function(f){
+      h += '<tr><td>' + esc(f) + '</td><td class="' + (bal[f]>0?'plus':'minus') + '">'
+         + (bal[f]>0 ? 'もらう ' : 'わたす ') + Math.abs(bal[f]).toLocaleString() + '円</td>'
+         + '<td style="text-align:right"><button class="small" onclick="toggleDetail(\'' + esc(f) + '\')">'
+         + (window.detailFamily===f ? '閉じる' : '詳細') + '</button></td></tr>';
+      if (window.detailFamily === f){
+        var recs = D.records.filter(function(r){
+          return r.date.slice(0,7)===m && (r.driver===f || r.rider===f);
+        }).sort(function(a,b){ return a.date < b.date ? -1 : 1; });
+        h += '<tr><td colspan="3" style="background:#fafafa">'
+           + recs.map(function(r){
+               var mine = r.driver===f;
+               return fmtDate(r.date) + ' ' + esc(r.place) + ' '
+                 + (mine ? esc(r.rider) + 'を乗せた' : esc(r.driver) + 'に乗せてもらった')
+                 + '（' + esc(r.leg) + '）'
+                 + '<span class="' + (mine?'plus':'minus') + '">'
+                 + (mine?'もらう ':'わたす ') + r.amount.toLocaleString() + '円</span>';
+             }).join('<br>')
+           + '</td></tr>';
+      }
+    });
+    h += '</table>';
+    if (pays.length)
+      h += '<div class="line" style="margin-top:8px">' + pays.map(esc).join('<br>') + '</div>';
+    h += '<div class="btns"><button class="plain" onclick="copySettle(\'' + m + '\')">LINE用にコピー</button></div></div>';
+    window['settleText_' + m] = label + ' 配車の実費分担精算\n' + pays.join('\n');
+  });
+  return h;
+}
+
+function toggleDetail(f){
+  window.detailFamily = window.detailFamily===f ? '' : f;
+  render();
+}
+function copySettle(m){
+  var text = window['settleText_' + m] || '';
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){ alert('コピーしました'); });
+  } else {
+    prompt('コピーしてください', text);
+  }
+}
+
+function entryForm(eventId, type){
+  window.formEvent = eventId;
+  window.formType = type;
+  render();
+}
+function formHtml(eventId, type){
+  var mine = myFamily();
+  return '<div style="border-top:1px solid #eee;margin-top:12px;padding-top:10px">'
+    + '<div class="formhead"><h2>' + (type==='offer' ? '席出せます' : '乗せてほしい') + '</h2>'
+    + '<button class="close" onclick="hideForm()">×</button></div>'
+    + '<label>あなたの家庭</label><select id="fFamily">'
+    + '<option value=""' + (mine ? '' : ' selected') + '>―― 選択してください ――</option>'
+    + D.families.map(function(n){
+        return '<option' + (n===mine ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('')
+    + '</select>'
+    + (type==='offer'
+        ? '<label>席数（自分の子を除く空き席）</label><select id="fSeats">'
+          + [1,2,3,4,5,6].map(function(n){
+              return '<option value="' + n + '"' + (n===2 ? ' selected' : '') + '>' + n + '席</option>';
+            }).join('') + '</select>'
+        : '<label>子どもの人数</label><select id="fKids">'
+          + [1,2,3].map(function(n){
+              return '<option value="' + n + '"' + (n===1 ? ' selected' : '') + '>' + n + '人</option>';
+            }).join('') + '</select>'
+          + '<label>大人の人数</label><select id="fAdults">'
+          + [0,1,2].map(function(n){
+              return '<option value="' + n + '"' + (n===1 ? ' selected' : '') + '>' + n + '人</option>';
+            }).join('') + '</select>')
+    + '<label>往復／片道</label><select id="fLeg">'
+    + '<option>往復</option><option>往路のみ</option><option>復路のみ</option></select>'
+    + '<div class="btns"><button class="green" onclick="submitEntry(' + eventId + ',\'' + type + '\')">登録</button>'
+    + '<button class="plain" onclick="hideForm()">やめる</button></div></div>';
+}
+function adminOn(){
+  var pin = askPin();
+  if (pin === null) return;
+  window.adminMode = true;
+  render();
+}
+function hideForm(){ window.formEvent = null; render(); }
+function submitEntry(eventId, type){
+  var family = document.getElementById('fFamily').value;
+  if (!family){ alert('家庭を選択してください'); return; }
+  try { localStorage.setItem('soccer_myFamily', family); } catch(e){}
+  var leg = document.getElementById('fLeg').value;
+  var seats, detail = '';
+  if (type === 'offer'){
+    seats = Number(document.getElementById('fSeats').value) || 1;
+  } else {
+    var kids = Number(document.getElementById('fKids').value) || 1;
+    var adults = Number(document.getElementById('fAdults').value) || 0;
+    seats = kids + adults;
+    detail = '子' + kids + (adults ? '・大人' + adults : '');
+  }
+  // 先に画面へ反映し、保存は裏で行う（体感を速くするため）
+  D.entries.push({ id: 'tmp' + Date.now(), eventId: eventId, type: type,
+                   family: family, seats: seats, leg: leg, detail: detail });
+  window.formEvent = null; render();
+  run().addEntry(eventId, type, family, seats, leg, detail);
+}
+function delEntry(id){
+  if (!confirm('取り消しますか？')) return;
+  D.entries = D.entries.filter(function(e){ return e.id !== id; });
+  D.assignments = D.assignments.filter(function(a){ return a.requestId !== id && a.offerId !== id; });
+  render();
+  run().deleteEntry(id, myFamily());
+}
+function doAssign(reqId, offerId){
+  D.assignments.push({ requestId: reqId, offerId: offerId });
+  render();
+  run().assign(reqId, offerId, myFamily());
+}
+function askPin(){
+  var saved = '';
+  try { saved = localStorage.getItem('soccer_adminPin') || ''; } catch(e){}
+  var pin = prompt('管理者PINを入力してください', saved);
+  if (pin === null) return null;
+  try { localStorage.setItem('soccer_adminPin', pin); } catch(e){}
+  return pin;
+}
+function completeEv(id){
+  if (!confirm('実施済みにして乗車記録を作成しますか？')) return;
+  var pin = askPin();
+  if (pin === null) return;
+  run().completeEvent(id, pin, myFamily());
+}
+function addEv(){
+  var date = document.getElementById('evDate').value;
+  if (!date){ alert('日付を入れてください'); return; }
+  var pin = askPin();
+  if (pin === null) return;
+  run().addEvent(date,
+    document.getElementById('evPlace').value,
+    document.getElementById('evTime').value,
+    document.getElementById('evDeadline').value,
+    pin, myFamily(), document.getElementById('evPractice').value);
+}
+load();
+</script>
+</body>
+</html>
