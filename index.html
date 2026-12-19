@@ -346,11 +346,12 @@ function mergedSchedule(){
       if (!hit.practice && e.endTime) hit.practice = '〜' + e.endTime;
       hit.name = bandName(e.title);
       hit.deadline = bandDeadline(e.title);
+      if (e.description) hit.description = e.description;
       var label = bandPlaceLabel(e.title);
       if (label) hit.place = label;
     } else {
       items.push({ date: e.date, time: e.time || '', practice: e.endTime ? '〜' + e.endTime : '', place: bandPlaceLabel(e.title),
-                   name: bandName(e.title), kind: e.kind, deadline: bandDeadline(e.title), ev: null,
+                   name: bandName(e.title), kind: e.kind, deadline: bandDeadline(e.title), ev: null, description: e.description || '',
                    basicOnly: !!(e.basic || e.kind === '仮') });
     }
   });
@@ -457,6 +458,17 @@ function homeHtml(){
         + (next.practice ? ICON_CLOCK + ' 練習 ' + esc(next.practice) + '　|　' : '')
         + ICON_CLOUD + ' <span id="weather">天気を読み込み中…</span></div>';
       setTimeout(function(){ loadWeather(next.date); }, 0);
+    }
+    if (next.description){
+      var desc = next.description
+        .replace(/出席状況はBandで確認可能です。?/g, '')
+        .replace(/\(小山コーチ 登録\)/g, '')
+        .trim();
+      if (desc)
+        h += '<details style="margin-top:10px;border-top:1px solid rgba(255,255,255,.35);padding-top:8px">'
+          + '<summary style="cursor:pointer;font-size:14px">Bandの詳細</summary>'
+          + '<div style="font-size:14px;line-height:1.7;white-space:pre-wrap;margin-top:6px">'
+          + esc(desc) + '</div></details>';
     }
     h += '</div>';
     if (!cancelled && ev)
