@@ -576,14 +576,22 @@ function playVideo(id){
 }
 function videoHtml(){
   var dates = Object.keys(VIDEOS).sort().reverse();
+  var lastMonth = '';
   var list = dates.map(function(d){
+    var month = d.slice(0,7);
+    var head = '';
+    if (month !== lastMonth){
+      lastMonth = month;
+      head = '<div style="font-size:13px;font-weight:bold;color:#888;margin:14px 0 2px">'
+        + d.slice(0,4) + '年' + Number(d.slice(5,7)) + '月</div>';
+    }
     var vids = VIDEOS[d];
     var links = vids.map(function(v){
       return '<a href="#" onclick="playVideo(\'' + v[0] + '\');return false;" '
         + 'style="display:block;padding:6px 0;color:#2e7d32;text-decoration:none">▶ ' + esc(v[1]) + '</a>';
     }).join('');
     var sub = vids[0][1].replace(/\s*\d+\s*(VS|vs|-|前半|後半).*$/, '').replace(/\s+\d+$/, '').trim();
-    return '<details style="border-bottom:1px solid #eee;padding:8px 0">'
+    return head + '<details style="border-bottom:1px solid #eee;padding:8px 0">'
       + '<summary style="cursor:pointer"><span style="font-weight:bold">' + fmtDate(d) + '（' + vids.length + '本）</span>'
       + '<span style="display:block;font-size:13px;color:#777;margin-top:2px">' + esc(sub) + '</span></summary>'
       + '<div style="font-size:14px;margin-top:4px">' + links + '</div></details>';
