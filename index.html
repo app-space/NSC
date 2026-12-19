@@ -427,6 +427,10 @@ function pastRowsHtml(){
   });
   return h;
 }
+function cleanDesc(d){
+  return String(d || '').replace(/出席状況はBandで確認可能です。?/g, '')
+    .replace(/\(小山コーチ 登録\)/g, '').trim();
+}
 function homeHtml(){
   var items = mergedSchedule();
   var next = items.length ? items[0] : null;
@@ -463,10 +467,7 @@ function homeHtml(){
       setTimeout(function(){ loadWeather(next.date); }, 0);
     }
     if (next.description){
-      var desc = next.description
-        .replace(/出席状況はBandで確認可能です。?/g, '')
-        .replace(/\(小山コーチ 登録\)/g, '')
-        .trim();
+      var desc = cleanDesc(next.description);
       if (desc)
         h += '<details style="margin-top:10px;border-top:1px solid rgba(255,255,255,.35);padding-top:8px">'
           + '<summary style="cursor:pointer;font-size:14px">Bandの詳細</summary>'
@@ -514,7 +515,12 @@ function homeHtml(){
           + '</div>'
           + (it.ev && priceOf(it.ev.place) > 0 && !itCancelled
               ? '<span style="color:#2e7d32">' + ICON_CAR + '</span>' : '')
-          + '</div>';
+          + '</div>'
+          + (cleanDesc(it.description)
+              ? '<details style="margin:-4px 0 8px 52px"><summary style="cursor:pointer;'
+                + 'font-size:13px;color:#2e7d32">Bandの詳細</summary>'
+                + '<div style="font-size:13px;line-height:1.7;white-space:pre-wrap;color:#555;margin-top:4px">'
+                + esc(cleanDesc(it.description)) + '</div></details>' : '');
       });
       if (rest.length > 3)
         h += '<div style="text-align:center;padding-top:8px"><a href="#" '
