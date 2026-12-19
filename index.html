@@ -781,7 +781,7 @@ function recruitHtml(){
        + '<div class="w">' + '日月火水木金土'[dd.getDay()] + '</div></div>'
        + '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:bold">'
        + esc(ev.place)
-       + (ev.status==='実施済み' ? '（実施済み）' : ev.status==='中止' ? ' <span style="color:#c62828">中止</span>' : '')
+       + (ev.status==='実施済み' ? '（実施済み）' : '')
        + '</div><div class="meta">'
        + (ev.meetTime ? '集合 ' + esc(ev.meetTime) : '')
        + (ev.meetTime && ev.practiceTime ? '　' : '')
