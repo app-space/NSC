@@ -689,6 +689,14 @@ function statusBandHtml(ev, offers, reqs, assignOf){
     band = '<div class="statusband ok">席に空きがあります</div>';
   return band + seats;
 }
+function bandDescHtml(date){
+  var be = (D.bandEvents || []).filter(function(e){ return e.date === date && isFirstGradeBand(e); })[0];
+  var desc = be ? cleanDesc(be.description) : '';
+  if (!desc) return '';
+  return '<details style="margin:2px 0 8px"><summary style="cursor:pointer;font-size:13px;color:#2e7d32">Bandの詳細</summary>'
+    + '<div style="font-size:13px;line-height:1.7;white-space:pre-wrap;color:#555;margin-top:4px">'
+    + esc(desc) + '</div></details>';
+}
 function recruitHtml(){
   var h = '';
   var today = new Date();
@@ -735,6 +743,7 @@ function recruitHtml(){
             ? '<div class="meta">赤塚小から' + esc(pl.distance)
               + (pl.distance && pl.travel ? '・' : '') + esc(pl.travel) + '</div>' : '')
        + '</div></div>'
+       + bandDescHtml(ev.date)
        + (priceOf(ev.place) > 0 && ev.status === '調整中' ? statusBandHtml(ev, offers, reqs, assignOf) : '')
        + (ev.status!=='実施済み' && priceOf(ev.place) > 0
             ? '<div style="font-size:13px;margin-bottom:8px">'
