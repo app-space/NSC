@@ -558,7 +558,7 @@ function homeHtml(){
           + '<b>' + (it.time ? esc(it.time) + '集合' : '') + '</b>'
           + (itCancelled ? ' <span style="color:#c62828;font-weight:bold">中止</span>' : '') + '</div>'
           + '<div style="color:#777;font-size:13px">'
-          + (it.practice ? '練習' + esc(it.practice) + (line2 ? '・' : '') : '') + line2 + '</div>'
+          + (it.practice ? type + esc(it.practice) + (line2 ? '・' : '') : '') + line2 + '</div>'
           + '</div>'
           + (it.ev && priceOf(it.ev.place) > 0 && !itCancelled
               ? '<span style="color:#2e7d32">' + ICON_CAR + '</span>' : '')
