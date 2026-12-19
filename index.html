@@ -1,4 +1,4 @@
-<!-- 成増サッカークラブ ポータル版 更新: 2026-12-19 12:03 -->
+<!-- 成増サッカークラブ ポータル版 更新: 2026-12-19 12:06 -->
 <!DOCTYPE html>
 <!-- 配車調整アプリ画面 Cloudflare版 更新: 2026-12-19 版
      変更: シンプル表示／席出せます緑・乗せてほしいオレンジ／
@@ -12,7 +12,14 @@
 <style>
   * { box-sizing: border-box; }
   body { font-family: -apple-system, sans-serif; margin: 0; background: #f4f7f4; color: #222; }
-  .wrap { max-width: 480px; margin: 0 auto; padding: 14px; }
+  .wrap { max-width: 480px; margin: 0 auto; padding: 14px 14px 84px; }
+  .bottomnav { position: fixed; left: 50%; transform: translateX(-50%); bottom: 0;
+    width: 100%; max-width: 480px; display: flex; background: #fff;
+    border-top: 1px solid #e0e6e0; z-index: 5; }
+  .bottomnav button { flex: 1; padding: 8px 0 10px; border: none; background: none;
+    font-size: 11px; color: #888; cursor: pointer; }
+  .bottomnav button .ic { display: block; font-size: 20px; margin-bottom: 2px; }
+  .bottomnav button.on { color: #2e7d32; font-weight: bold; }
   h1 { font-size: 17px; margin: 0; }
   .head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
   .help { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid #2e7d32;
@@ -66,11 +73,6 @@
   <div class="head"><h1>Narimasu Soccer Club <span style="font-size:12px;color:#888">1年生</span></h1>
     <button class="help" onclick="toggleAbout()" aria-label="このアプリについて">?</button></div>
   <div id="about"></div>
-  <div class="tabs">
-    <button id="tabHome" class="on" onclick="showTab('home')">ホーム</button>
-    <button id="tabRide" onclick="showTab('recruit')">配車</button>
-    <button id="tabVideo" onclick="showTab('video')">動画</button>
-  </div>
   <div class="tabs" id="subTabs" style="display:none">
     <button id="tabRecruit" class="on" onclick="showTab('recruit')">募集</button>
     <button id="tabSettle" onclick="showTab('settle')">精算</button>
@@ -79,6 +81,11 @@
   <div id="main">読み込み中…</div>
   <div id="saving"><div>保存中…</div></div>
 </div>
+<nav class="bottomnav">
+  <button id="tabHome" class="on" onclick="showTab('home')"><span class="ic">🏠</span>ホーム</button>
+  <button id="tabRide" onclick="showTab('recruit')"><span class="ic">🚗</span>配車</button>
+  <button id="tabVideo" onclick="showTab('video')"><span class="ic">🎬</span>動画</button>
+</nav>
 
 <script>
 // GitHub Pages版: データの読み書きはApps Scriptの窓口へ問い合わせる
