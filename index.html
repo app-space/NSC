@@ -1,4 +1,4 @@
-<!-- 成増サッカークラブ ポータル版 更新: 2026-12-19 16:35 配車タブの日付はバッジだけに -->
+<!-- 成増サッカークラブ ポータル版 更新: 2026-12-19 16:40 ホームも日付バッジだけ・配車に年月区切り -->
 <!DOCTYPE html>
 <!-- 配車調整アプリ画面 Cloudflare版 更新: 2026-12-19 版
      変更: シンプル表示／席出せます緑・乗せてほしいオレンジ／
@@ -419,7 +419,7 @@ function homeHtml(){
           + '<div class="w">' + '日月火水木金土'[dd.getDay()] + '</div></div>'
           + '<div style="flex:1;min-width:0">'
           + '<div><span class="kindpill" style="background:' + pillBg + ';color:' + pillFg + '">' + esc(label) + '</span>'
-          + '<b>' + fmtDate(it.date) + (it.time ? ' ' + esc(it.time) + '集合' : '') + '</b>'
+          + '<b>' + (it.time ? esc(it.time) + '集合' : '') + '</b>'
           + (itCancelled ? ' <span style="color:#c62828;font-weight:bold">中止</span>' : '') + '</div>'
           + '<div style="color:#777;font-size:13px">'
           + (it.practice ? '練習' + esc(it.practice) + (line2 ? '・' : '') : '') + line2 + '</div>'
@@ -553,7 +553,13 @@ function recruitHtml(){
   var events = window.showPast ? D.events : future;
   var assignOf = {};
   D.assignments.forEach(function(a){ assignOf[a.requestId] = a.offerId; });
+  var lastMonth = '';
   events.forEach(function(ev){
+    if (ev.date.slice(0, 7) !== lastMonth){
+      lastMonth = ev.date.slice(0, 7);
+      h += '<div style="color:#888;font-size:13px;font-weight:bold;padding:4px 2px 8px">'
+        + Number(ev.date.slice(0, 4)) + '年' + Number(ev.date.slice(5, 7)) + '月</div>';
+    }
     var offers = D.entries.filter(function(e){ return e.eventId===ev.id && e.type==='offer'; });
     var reqs = D.entries.filter(function(e){ return e.eventId===ev.id && e.type==='request'; });
     var undecided = reqs.filter(function(r){ return !assignOf[r.id]; });
