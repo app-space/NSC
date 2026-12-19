@@ -1,4 +1,4 @@
-<!-- 成増サッカークラブ ポータル版 更新: 2026-12-19 13:41 Bandの予定表示・お知らせ表示修正 -->
+<!-- 成増サッカークラブ ポータル版 更新: 2026-12-19 13:50 中止表示・取消まわり・翌日自動確定の説明 -->
 <!DOCTYPE html>
 <!-- 配車調整アプリ画面 Cloudflare版 更新: 2026-12-19 版
      変更: シンプル表示／席出せます緑・乗せてほしいオレンジ／
@@ -111,7 +111,7 @@ var google = { script: { get run(){
     withSuccessHandler:function(f){ ok=f; return runner; },
     withFailureHandler:function(f){ err=f; return runner; }
   };
-  ['getData','addEvent','addEntry','deleteEntry','assign','unassign','completeEvent'].forEach(function(fn){
+  ['getData','addEvent','addEntry','deleteEntry','assign','unassign','completeEvent','cancelEvent'].forEach(function(fn){
     runner[fn]=function(){ apiCall(fn, Array.prototype.slice.call(arguments), ok, err); };
   });
   return runner;
@@ -196,6 +196,8 @@ function eventPassed(ev){
 }
 
 function rideStatusHtml(ev){
+  if (ev.status === '中止')
+    return '<div class="line" style="color:#c62828;font-weight:bold">この練習は中止です</div>';
   var offers = D.entries.filter(function(e){ return e.eventId===ev.id && e.type==='offer'; });
   var reqs = D.entries.filter(function(e){ return e.eventId===ev.id && e.type==='request'; });
   if (!offers.length && !reqs.length)
@@ -206,7 +208,8 @@ function rideStatusHtml(ev){
   offers.forEach(function(o){ offerById[o.id] = o; });
   var lines = offers.map(function(o){
     var riders = reqs.filter(function(r){ return assignOf[r.id] === o.id; });
-    return '<div class="line">🚗 ' + esc(o.family) + '（空き' + o.seats + '席）'
+    var used = riders.reduce(function(sum, r){ return sum + r.seats; }, 0);
+    return '<div class="line">🚗 ' + esc(o.family) + '（残り' + Math.max(0, o.seats - used) + '席）'
       + (riders.length ? ' ← ' + riders.map(function(r){ return esc(r.family); }).join('、') : '')
       + '</div>';
   }).join('');
@@ -248,7 +251,8 @@ function homeHtml(){
   if (future.length){
     var ev = future[0];
     h += '<div class="card"><h2>次の練習</h2>'
-      + '<div style="font-size:19px;font-weight:bold">' + fmtDate(ev.date) + '</div>'
+      + '<div style="font-size:19px;font-weight:bold">' + fmtDate(ev.date)
+      + (ev.status === '中止' ? ' <span style="color:#c62828">（中止）</span>' : '') + '</div>'
       + '<div style="font-size:16px"><a href="https://www.google.com/maps/search/' + encodeURIComponent(ev.place) + '" target="_blank" rel="noopener" style="color:#2e7d32;text-decoration:none">' + esc(ev.place) + ' 📍</a></div>'
       + '<div class="meta">'
       + (ev.meetTime ? '集合 ' + esc(ev.meetTime) : '')
@@ -262,7 +266,8 @@ function homeHtml(){
       h += '<div class="card"><h2>今後の予定</h2>';
       future.slice(1, 9).forEach(function(e){
         h += '<div class="line">' + (e.kind ? '<span style="color:' + (e.kind==='試合' ? '#ef6c00' : e.kind==='仮' ? '#999' : '#2e7d32') + ';font-weight:bold">' + esc(e.kind) + '</span> ' : '') + fmtDate(e.date) + ' ' + esc(e.place)
-          + (e.meetTime ? '（集合 ' + esc(e.meetTime) + '）' : '') + '</div>';
+          + (e.meetTime ? '（集合 ' + esc(e.meetTime) + '）' : '')
+          + (e.status === '中止' ? ' <span style="color:#c62828;font-weight:bold">（中止）</span>' : '') + '</div>';
       });
       h += '</div>';
     }
@@ -344,6 +349,10 @@ function aboutHtml(){
         '・きちんと前を向いて座る<br>・シートベルトを必ず着用する<br>'
         + '・車内でのお菓子は控える<br>・シートを汚さないよう気をつける<br>'
         + '・乗せてもらったら、きちんとお礼を言う')
+    + sec('cancel','中止・取消',
+        '練習自体が中止のときは、LINEの連絡が正式です。このページにも「中止」と表示され、精算記録は作られません。<br>'
+        + '乗る／出すのをやめる家庭は、自分の登録の「取消」を押してください。割り当て済みの場合は割り当ても解除されます。締切を過ぎていたら、LINEでも相手に一言お願いします。<br>'
+        + '実施済みへの確定と精算記録の作成は、練習の翌日に自動で行われます。')
     + sec('note','お願い',
         'これは実費の分担で、運転の対価ではありません。参加は任意です。'
         + 'アプリを使わず、個別に調整しても構いません。')
@@ -372,7 +381,7 @@ function recruitHtml(){
     var pl = null;
     D.places.forEach(function(p){ if (p.name === ev.place) pl = p; });
     h += '<div class="card"><h2>' + fmtDate(ev.date) + ' ' + esc(ev.place)
-       + (ev.status==='実施済み' ? '（実施済み）' : '') + '</h2>'
+       + (ev.status==='実施済み' ? '（実施済み）' : ev.status==='中止' ? '（中止）' : '') + '</h2>'
        + '<div class="meta">'
        + (ev.meetTime ? '集合 ' + esc(ev.meetTime) + '・' : '')
        + (ev.practiceTime ? '練習 ' + esc(ev.practiceTime) + '・' : '')
@@ -392,14 +401,14 @@ function recruitHtml(){
       var left = Math.max(0, o.seats - used);
       h += '<div class="row"><span>🚗 ' + esc(o.family)
          + '（残り' + left + '席・' + esc(o.leg) + '）</span>'
-         + (ev.status!=='実施済み'
+         + (ev.status==='調整中'
               ? '<button class="cancel" onclick="delEntry(' + o.id + ')">取消</button>' : '')
          + '</div>';
       riders.forEach(function(r){
         h += '<div class="row rider"><span>└ ' + esc(r.family)
            + (r.detail ? ' ' + esc(r.detail) : r.seats + '人')
            + '（' + esc(r.leg) + '）</span>'
-           + (ev.status!=='実施済み'
+           + (ev.status==='調整中'
                 ? '<button class="cancel" onclick="delEntry(' + r.id + ')">取消</button>' : '')
            + '</div>';
       });
@@ -409,24 +418,24 @@ function recruitHtml(){
          + esc(r.family)
          + (r.detail ? ' ' + esc(r.detail) : r.seats + '人')
          + '（' + esc(r.leg) + '）</span>'
-         + '<button class="cancel" onclick="delEntry(' + r.id + ')">取消</button></div>';
+         + (ev.status==='調整中' ? '<button class="cancel" onclick="delEntry(' + r.id + ')">取消</button>' : '') + '</div>';
       var avail = offers.filter(function(o){
         var used = reqs.filter(function(x){ return assignOf[x.id]===o.id; })
                        .reduce(function(sum, x){ return sum + x.seats; }, 0);
         return o.seats - used >= r.seats;
       });
-      if (avail.length){
+      if (ev.status==='調整中' && avail.length){
         h += '<div class="rider" style="line-height:2">';
         avail.forEach(function(o){
           h += '<button class="small" onclick="doAssign(' + r.id + ',' + o.id + ')">'
              + esc(o.family) + 'に割当</button> ';
         });
         h += '</div>';
-      } else if (offers.length){
+      } else if (ev.status==='調整中' && offers.length){
         h += '<div class="rider meta">空きのある車がありません</div>';
       }
     });
-    if (ev.status !== '実施済み' && priceOf(ev.place) > 0){
+    if (ev.status !== '実施済み' && ev.status !== '中止' && priceOf(ev.place) > 0){
       h += '<div class="btns"><button class="green" onclick="entryForm(' + ev.id + ',\'request\')">乗せてほしい</button>'
          + '<button class="orange" onclick="entryForm(' + ev.id + ',\'offer\')">席出せます</button></div>'
          + '<div style="display:flex;gap:8px;font-size:12px;text-align:center;margin-top:4px">'
@@ -436,10 +445,11 @@ function recruitHtml(){
          + '<div style="flex:1">' + (deadlinePassed(ev.date, 2)
               ? '<span style="color:#bbb">' + deadlineOf(ev.date, 2) + 'まで（〆切済み）</span>'
               : deadlineOf(ev.date, 2) + 'まで') + '</div></div>';
-      if (window.adminMode)
-        h += '<div class="btns"><button class="plain" onclick="completeEv(' + ev.id + ')">実施済みにする</button></div>';
       if (window.formEvent === ev.id) h += formHtml(ev.id, window.formType);
     }
+    if (window.adminMode && ev.status === '調整中')
+      h += '<div class="btns"><button class="plain" onclick="completeEv(' + ev.id + ')">実施済みにする</button>'
+         + '<button class="plain" onclick="cancelEv(' + ev.id + ')">中止にする</button></div>';
     h += '</div>';
   });
   if (!window.adminMode){
@@ -595,7 +605,7 @@ function submitEntry(eventId, type){
   run().addEntry(eventId, type, family, seats, leg, detail);
 }
 function delEntry(id){
-  if (!confirm('取り消しますか？')) return;
+  if (!confirm('この登録を取り消しますか？割り当て済みの場合は割り当ても解除されます。')) return;
   D.entries = D.entries.filter(function(e){ return e.id !== id; });
   D.assignments = D.assignments.filter(function(a){ return a.requestId !== id && a.offerId !== id; });
   render();
@@ -613,6 +623,12 @@ function askPin(){
   if (pin === null) return null;
   try { localStorage.setItem('soccer_adminPin', pin); } catch(e){}
   return pin;
+}
+function cancelEv(id){
+  if (!confirm('この練習を中止にしますか？登録ボタンが消え、精算記録は作られません。')) return;
+  var pin = askPin();
+  if (pin === null) return;
+  run().cancelEvent(id, pin, myFamily());
 }
 function completeEv(id){
   if (!confirm('実施済みにして乗車記録を作成しますか？')) return;
