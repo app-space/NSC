@@ -1,4 +1,4 @@
-<!-- 成増サッカークラブ ポータル版 更新: 2026-12-19 14:17 ホームの配車状況を席数表示に／配車カードの調整〆切表示を削除 -->
+<!-- 成増サッカークラブ ポータル版 更新: 2026-12-19 14:29 基本予定だけの項目はグレーのラベルに -->
 <!DOCTYPE html>
 <!-- 配車調整アプリ画面 Cloudflare版 更新: 2026-12-19 版
      変更: シンプル表示／席出せます緑・乗せてほしいオレンジ／
@@ -296,7 +296,8 @@ function mergedSchedule(){
       if (label) hit.place = label;
     } else {
       items.push({ date: e.date, time: e.time || '', place: bandPlaceLabel(e.title),
-                   name: bandName(e.title), kind: e.kind, deadline: bandDeadline(e.title), ev: null });
+                   name: bandName(e.title), kind: e.kind, deadline: bandDeadline(e.title), ev: null,
+                   basicOnly: !!(e.basic || e.kind === '仮') });
     }
   });
   items.sort(function(a, b){ return (a.date + a.time).localeCompare(b.date + b.time); });
@@ -327,7 +328,7 @@ function homeHtml(){
           + '" target="_blank" rel="noopener" style="color:#2e7d32;text-decoration:none">'
           + esc(next.place) + ' ' + ICON_PIN + '</a></div>' : '')
       + (next.name && next.name !== '練習' ? '<div class="meta">' + esc(next.name) + '</div>' : '')
-      + (next.deadline ? '<div class="meta">' + esc(next.deadline) + '</div>' : '');
+      + '';
     if (!cancelled){
       h += '<div class="meta" id="weather">天気を読み込み中…</div>';
       if (ev) h += rideStatusHtml(ev);
@@ -352,12 +353,12 @@ function homeHtml(){
           : placeLink;
         h += '<div class="line" style="border-bottom:1px solid #f0f0f0;padding:6px 0">'
           + '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">'
-          + '<span><span style="color:' + kindColor(it.kind) + ';font-weight:bold">' + esc(label) + '</span> '
+          + '<span><span style="color:' + (it.basicOnly ? '#999' : kindColor(type)) + ';font-weight:bold">' + esc(label) + '</span> '
           + fmtDate(it.date) + (it.time ? ' ' + esc(it.time) : '')
           + (it.ev && priceOf(it.ev.place) > 0 && !itCancelled ? ' ' + ICON_CAR : '')
           + (itCancelled ? ' <span style="color:#c62828;font-weight:bold">中止</span>' : '')
           + '</span>'
-          + (it.deadline ? '<span style="color:#999;font-size:12px;white-space:nowrap">' + esc(it.deadline) + '</span>' : '')
+          + ''
           + '</div>'
           + (line2 ? '<div>' + line2 + '</div>' : '')
           + '</div>';
