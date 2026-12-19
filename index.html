@@ -75,6 +75,7 @@
   .statusband.ok { background: #e2f0e2; color: #1b7a43; }
   .statusband.warn { background: #fdebd7; color: #e65100; }
   .statusband.none { background: #f2f2f2; color: #888; }
+  .statusband.cancel { background: #f9dede; color: #c62828; }
   .kindpill { display: inline-block; border-radius: 6px; padding: 0 7px;
               font-size: 12px; font-weight: bold; margin-right: 6px; }
   .meta { font-size: 12px; color: #888; margin-bottom: 8px; }
@@ -758,7 +759,16 @@ function recruitHtml(){
     var pl = null;
     D.places.forEach(function(p){ if (p.name === ev.place) pl = p; });
     var dd = new Date(ev.date + 'T00:00:00');
-    h += '<div class="card"><div style="display:flex;gap:12px;align-items:center">'
+    var offerSeats2 = offers.reduce(function(a,o){return a+o.seats;},0);
+    var assigned2 = reqs.filter(function(r){return assignOf[r.id];}).reduce(function(a,r){return a+r.seats;},0);
+    var undecided2 = reqs.reduce(function(a,r){return a+r.seats;},0) - assigned2;
+    var tint = '';
+    if (ev.status === '中止') tint = 'background:#fdf1f1;';
+    else if (priceOf(ev.place) > 0 && ev.status === '調整中'){
+      if (undecided2 > 0) tint = 'background:#fff8f0;';
+      else if (reqs.length) tint = 'background:#f2f8f3;';
+    }
+    h += '<div class="card" style="' + tint + '"><div style="display:flex;gap:12px;align-items:center">'
        + '<div class="datebadge"><div class="d">' + dd.getDate() + '</div>'
        + '<div class="w">' + '日月火水木金土'[dd.getDay()] + '</div></div>'
        + '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:bold">'
@@ -776,7 +786,8 @@ function recruitHtml(){
               + (pl.distance && pl.travel ? '・' : '') + esc(pl.travel) + '</div>' : '')
        + '</div></div>'
        + bandDescHtml(ev.date)
-       + (priceOf(ev.place) > 0 && ev.status === '調整中' ? statusBandHtml(ev, offers, reqs, assignOf) : '')
+       + (ev.status === '中止' ? '<div class="statusband cancel">この練習は中止です</div>'
+          : priceOf(ev.place) > 0 && ev.status === '調整中' ? statusBandHtml(ev, offers, reqs, assignOf) : '')
        + (ev.status!=='実施済み' && priceOf(ev.place) > 0
             ? '<div style="font-size:13px;margin-bottom:8px">'
               + (deadlinePassed(ev.date, 1)
