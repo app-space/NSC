@@ -1,4 +1,4 @@
-<!-- 成増サッカークラブ ポータル版 更新: 2026-12-19 17:05 これまでの練習・試合に統一 -->
+<!-- 成増サッカークラブ ポータル版 更新: 2026-12-19 17:10 配車の過去表示を1つに -->
 <!DOCTYPE html>
 <!-- 配車調整アプリ画面 Cloudflare版 更新: 2026-12-19 版
      変更: シンプル表示／席出せます緑・乗せてほしいオレンジ／
@@ -597,7 +597,7 @@ function recruitHtml(){
        + '</a></div>';
   if (window.showPast && pastBandList().length)
     h += '<div class="card"><h2>これまでの練習・試合</h2>' + pastRowsHtml() + '</div>';
-  var events = window.showPast ? D.events : future;
+  var events = future;
   var assignOf = {};
   D.assignments.forEach(function(a){ assignOf[a.requestId] = a.offerId; });
   var lastMonth = '';
