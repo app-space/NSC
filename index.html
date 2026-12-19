@@ -1,4 +1,4 @@
-<!-- 成増サッカークラブ ポータル版 更新: 2026-12-19 14:14 Bandの周年・記念日イベントを表示しない -->
+<!-- 成増サッカークラブ ポータル版 更新: 2026-12-19 14:17 ホームの配車状況を席数表示に／配車カードの調整〆切表示を削除 -->
 <!DOCTYPE html>
 <!-- 配車調整アプリ画面 Cloudflare版 更新: 2026-12-19 版
      変更: シンプル表示／席出せます緑・乗せてほしいオレンジ／
@@ -219,9 +219,14 @@ function rideStatusHtml(ev){
   if (undecided.length)
     lines += '<div class="line" style="color:#ef6c00">未決定：'
       + undecided.map(function(r){ return esc(r.family); }).join('、') + '</div>';
+  var offerSeats = offers.reduce(function(sum, o){ return sum + o.seats; }, 0);
+  var reqSeats = reqs.reduce(function(sum, r){ return sum + r.seats; }, 0);
+  var assignedSeats = reqs.filter(function(r){ return assignOf[r.id]; })
+                          .reduce(function(sum, r){ return sum + r.seats; }, 0);
   return '<div class="line">'
-    + '<span style="color:#2e7d32;font-weight:bold">席出せます ' + offers.length + '家庭</span>'
-    + '　<span style="color:#ef6c00;font-weight:bold">乗せてほしい ' + reqs.length + '家庭</span></div>'
+    + '<span style="color:#2e7d32;font-weight:bold">席出せます ' + offerSeats + '席</span>'
+    + '　<span style="color:#ef6c00;font-weight:bold">乗せてほしい ' + reqSeats + '席</span>'
+    + '　<span style="color:#888">残り' + Math.max(0, offerSeats - assignedSeats) + '席</span></div>'
     + lines
     + '<div class="btns"><button class="plain" onclick="showTab(\'recruit\')">配車で調整する</button></div>';
 }
@@ -464,8 +469,7 @@ function recruitHtml(){
        + '<div class="meta">'
        + (pl && (pl.distance || pl.travel)
             ? '赤塚小から' + esc(pl.distance) + (pl.distance && pl.travel ? '・' : '') + esc(pl.travel) + '　' : '')
-       + (priceOf(ev.place) > 0 ? priceOf(ev.place) + '円（往復）' : '近いため配車は無しです')
-       + (ev.deadline ? '　調整〆切 ' + fmtDate(ev.deadline) : '') + '</div>'
+       + (priceOf(ev.place) > 0 ? priceOf(ev.place) + '円（往復）' : '近いため配車は無しです') + '</div>'
        + (ev.status!=='実施済み' && priceOf(ev.place) > 0
             ? '<div style="font-size:13px;margin-bottom:8px">'
               + (deadlinePassed(ev.date, 1)
