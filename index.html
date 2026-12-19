@@ -1,4 +1,4 @@
-<!-- 成増サッカークラブ ポータル版 更新: 2026-12-19 15:10 今後の予定に練習時間も表示 -->
+<!-- 成増サッカークラブ ポータル版 更新: 2026-12-19 15:15 次の練習カード下半分を白地の配車エリアに -->
 <!DOCTYPE html>
 <!-- 配車調整アプリ画面 Cloudflare版 更新: 2026-12-19 版
      変更: シンプル表示／席出せます緑・乗せてほしいオレンジ／
@@ -39,13 +39,15 @@
   .tabs button.on { background: #fff; color: #111; font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
   .card { background:#fff; border: none; border-radius: 18px; padding: 18px; margin-bottom: 12px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
   .card h2 { font-size: 15px; margin: 0 0 2px; }
-  .card.next { background: linear-gradient(135deg, #14532d, #1b7a43); color: #fff; }
-  .card.next h2 { display: inline-block; border: 1px solid rgba(255,255,255,.55);
+  .card.next { padding: 0; overflow: hidden; }
+  .next-top { background: linear-gradient(135deg, #14532d, #1b7a43); color: #fff; padding: 16px; }
+  .next-top h2 { display: inline-block; border: 1px solid rgba(255,255,255,.55);
                   border-radius: 999px; padding: 2px 10px; font-size: 12px; margin-bottom: 8px; }
-  .card.next .meta { color: rgba(255,255,255,.85); }
-  .card.next a { color: #fff !important; }
-  .card.next .plain { background: transparent; color: #fff;
-                      border: 1.5px solid rgba(255,255,255,.7) !important; }
+  .next-top .meta { color: rgba(255,255,255,.85); }
+  .next-top a { color: #fff !important; }
+  .next-ride { padding: 12px 16px 16px; }
+  .next-ride h3 { margin: 0 0 6px; font-size: 14px; color: #14532d; }
+  .next-ride .plain { background: #1b7a43; color: #fff; border: none !important; }
   .meta { font-size: 12px; color: #888; margin-bottom: 8px; }
   .line { font-size: 14px; line-height: 1.9; }
   .about .line { line-height: 1.8; margin-bottom: 16px; }
@@ -224,14 +226,14 @@ function rideStatusHtml(ev){
   }).join('');
   var undecided = reqs.filter(function(r){ return !assignOf[r.id]; });
   if (undecided.length)
-    lines += '<div class="line" style="color:#ffb74d">未決定：'
+    lines += '<div class="line" style="color:#ef6c00">未決定：'
       + undecided.map(function(r){ return esc(r.family); }).join('、') + '</div>';
   var offerSeats = offers.reduce(function(sum, o){ return sum + o.seats; }, 0);
   var reqSeats = reqs.reduce(function(sum, r){ return sum + r.seats; }, 0);
   var assignedSeats = reqs.filter(function(r){ return assignOf[r.id]; })
                           .reduce(function(sum, r){ return sum + r.seats; }, 0);
   return '<div class="line">'
-    + '<span style="color:#fff;font-weight:bold">席出せます ' + offerSeats + '席</span>'
+    + '<span style="color:#2e7d32;font-weight:bold">席出せます ' + offerSeats + '席</span>'
     + '　<span style="color:#ef6c00;font-weight:bold">乗せてほしい ' + reqSeats + '席</span>'
     + '　<span style="color:#888">残り' + Math.max(0, offerSeats - assignedSeats) + '席</span></div>'
     + lines
@@ -326,7 +328,7 @@ function homeHtml(){
   if (next){
     var ev = next.ev;
     var cancelled = ev && ev.status === '中止';
-    h += '<div class="card next"><h2>次の練習</h2>';
+    h += '<div class="card next"><div class="next-top"><h2>次の練習</h2>';
     if (cancelled)
       h += '<div><span style="display:inline-block;background:#fff;color:#c62828;font-size:28px;'
         + 'font-weight:bold;line-height:1.3;border-radius:12px;padding:0 16px;margin-bottom:6px">中止</span></div>';
@@ -341,9 +343,11 @@ function homeHtml(){
       + '';
     if (!cancelled){
       h += '<div class="meta" id="weather">天気を読み込み中…</div>';
-      if (ev) h += rideStatusHtml(ev);
       setTimeout(function(){ loadWeather(next.date); }, 0);
     }
+    h += '</div>';
+    if (!cancelled && ev)
+      h += '<div class="next-ride"><h3>配車</h3>' + rideStatusHtml(ev) + '</div>';
     h += '</div>';
     var rest = items.slice(1);
     if (rest.length){
