@@ -1,4 +1,4 @@
-<!-- 成増サッカークラブ ポータル版 更新: 2026-12-19 16:55 過去の予定をホームと配車に表示 -->
+<!-- 成増サッカークラブ ポータル版 更新: 2026-12-19 17:00 配車の過去一覧を上に -->
 <!DOCTYPE html>
 <!-- 配車調整アプリ画面 Cloudflare版 更新: 2026-12-19 版
      変更: シンプル表示／席出せます緑・乗せてほしいオレンジ／
@@ -592,8 +592,10 @@ function recruitHtml(){
   var future = D.events.filter(function(ev){ return !eventPassed(ev); });
   if (past.length)
     h += '<div class="admin"><a href="#" onclick="window.showPast=!window.showPast;render();return false;">'
-       + (window.showPast ? '過去の練習日を非表示' : '過去の練習日（' + past.length + '件）を表示')
+       + (window.showPast ? '過去の練習日を非表示' : '過去の練習日を表示')
        + '</a></div>';
+  if (window.showPast && pastBandList().length)
+    h += '<div class="card"><h2>過去の予定（Band）</h2>' + pastRowsHtml() + '</div>';
   var events = window.showPast ? D.events : future;
   var assignOf = {};
   D.assignments.forEach(function(a){ assignOf[a.requestId] = a.offerId; });
@@ -694,8 +696,6 @@ function recruitHtml(){
          + '<button class="plain" onclick="cancelEv(' + ev.id + ')">中止にする</button></div>';
     h += '</div>';
   });
-  if (window.showPast && pastBandList().length)
-    h += '<div class="card"><h2>過去の予定（Band）</h2>' + pastRowsHtml() + '</div>';
   if (!window.adminMode){
     h += '<div class="admin"><a href="#" onclick="adminOn();return false;">管理者</a></div>';
     return h;
