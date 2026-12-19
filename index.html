@@ -1,4 +1,4 @@
-<!-- 成増サッカークラブ ポータル版 更新: 2026-12-19 13:39 Bandの予定表示・お知らせ表示修正 -->
+<!-- 成増サッカークラブ ポータル版 更新: 2026-12-19 13:41 Bandの予定表示・お知らせ表示修正 -->
 <!DOCTYPE html>
 <!-- 配車調整アプリ画面 Cloudflare版 更新: 2026-12-19 版
      変更: シンプル表示／席出せます緑・乗せてほしいオレンジ／
@@ -271,10 +271,19 @@ function homeHtml(){
   }
   if (D.bandEvents && D.bandEvents.length){
     h += '<div class="card"><h2>Bandの予定</h2>';
-    D.bandEvents.slice(0, 5).forEach(function(e){
-      h += '<div class="line">' + (e.kind ? '<span style="color:' + (e.kind==='試合' ? '#ef6c00' : e.kind==='仮' ? '#999' : '#2e7d32') + ';font-weight:bold">' + esc(e.kind) + '</span> ' : '') + fmtDate(e.date)
-        + (e.time ? ' ' + esc(e.time) : '') + '　' + esc(e.title)
-        + (e.location ? '<div class="meta">' + esc(e.location) + '</div>' : '')
+    D.bandEvents.slice(0, 8).forEach(function(e){
+      var parts = e.title.split('@');
+      var name = parts[0].trim();
+      var place = parts.length > 1 ? parts.slice(1).join('@').trim() : '';
+      var deadline = '';
+      var m = place.match(/調整〆切[^0-9]*([0-9]{1,2}\/[0-9]{1,2}[^\s]*)/);
+      if (m){ deadline = '調整〆切 ' + m[1]; place = place.replace(/🅱️?✅?調整〆切.*$/, '').trim(); }
+      h += '<div class="line" style="border-bottom:1px solid #f0f0f0;padding:6px 0">'
+        + (e.kind ? '<span style="color:' + (e.kind==='試合' ? '#ef6c00' : e.kind==='仮' ? '#999' : '#2e7d32') + ';font-weight:bold">' + esc(e.kind) + '</span> ' : '')
+        + fmtDate(e.date) + (e.time ? ' ' + esc(e.time) : '')
+        + '<br>' + esc(name)
+        + (deadline ? ' <span style="color:#999;font-size:12px">' + esc(deadline) + '</span>' : '')
+        + (place ? '<br><a href="https://www.google.com/maps/search/' + encodeURIComponent(place) + '" target="_blank" rel="noopener" style="color:#2e7d32;text-decoration:none;font-size:13px">' + esc(place) + ' 📍</a>' : '')
         + '</div>';
     });
     h += '</div>';
