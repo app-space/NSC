@@ -1,4 +1,4 @@
-<!-- 成増サッカークラブ ポータル版 更新: 2026-12-19 15:55 更新ボタンと復帰時の自動再読込 -->
+<!-- 成増サッカークラブ ポータル版 更新: 2026-12-19 16:05 RIDE/DRIVEボタン・色統一・ホーム席数小さく -->
 <!DOCTYPE html>
 <!-- 配車調整アプリ画面 Cloudflare版 更新: 2026-12-19 版
      変更: シンプル表示／席出せます緑・乗せてほしいオレンジ／
@@ -48,6 +48,9 @@
   .next-ride { padding: 12px 16px 16px; }
   .next-ride h3 { margin: 0 0 6px; font-size: 14px; color: #14532d; }
   .next-ride .plain { background: #1b7a43; color: #fff; border: none !important; }
+  .next-ride .seats .num { font-size: 19px; }
+  .btns button .en { display: block; font-size: 19px; font-weight: bold; letter-spacing: .06em; }
+  .btns button .ja { display: block; font-size: 12px; font-weight: normal; opacity: .92; }
   .seats { display: flex; text-align: center; margin: 4px 0 10px; }
   .seats > div { flex: 1; }
   .seats > div + div { border-left: 1px solid #e5e5e5; }
@@ -264,10 +267,10 @@ function rideStatusHtml(ev){
   var assignedSeats = reqs.filter(function(r){ return assignOf[r.id]; })
                           .reduce(function(sum, r){ return sum + r.seats; }, 0);
   return '<div class="seats">'
-    + '<div><div style="color:#2e7d32">' + ICON_PEOPLE + '</div><div class="lab">席出せます</div>'
-    + '<div class="num" style="color:#2e7d32">' + offerSeats + '席</div></div>'
-    + '<div><div style="color:#ef6c00">' + ICON_PEOPLE + '</div><div class="lab">乗せてほしい</div>'
+    + '<div><div style="color:#ef6c00">' + ICON_PEOPLE + '</div><div class="lab">乗りたい</div>'
     + '<div class="num" style="color:#ef6c00">' + reqSeats + '席</div></div>'
+    + '<div><div style="color:#2e7d32">' + ICON_PEOPLE + '</div><div class="lab">運転できます</div>'
+    + '<div class="num" style="color:#2e7d32">' + offerSeats + '席</div></div>'
     + '<div><div style="height:20px"></div><div class="lab">残り</div>'
     + '<div class="num" style="color:#ef6c00">' + Math.max(0, offerSeats - assignedSeats) + '席</div></div>'
     + '</div>'
@@ -478,13 +481,13 @@ function aboutHtml(){
         + '「今後の予定」はBandの予定です。グレーの「練習」「試合」は基本予定で、まだ確定していません。'
         + '天気は目安ですので、直前にBand・LINEの連絡をご確認ください。')
     + sec('use','配車の使い方',
-        '1. 運転できる家庭が「席出せます」を登録<br>'
-        + '2. 乗りたい家庭が「乗せてほしい」を登録（往復・往路のみ・復路のみが選べます）<br>'
+        '1. 運転できる家庭が「DRIVE（運転できます）」を登録<br>'
+        + '2. 乗りたい家庭が「RIDE（乗りたい）」を登録（往復・往路のみ・復路のみが選べます）<br>'
         + '3. 未決定の家庭を、空きのある車に割り当てて確定<br>'
         + '登録した家庭名は次回から自動で選ばれます。')
     + sec('deadline','締切の目安',
-        '・乗せてほしい：練習日の3日前 21時まで<br>'
-        + '・席出せます：練習日の2日前 21時まで<br>'
+        '・RIDE（乗りたい）：練習日の3日前 21時まで<br>'
+        + '・DRIVE（運転できます）：練習日の2日前 21時まで<br>'
         + '・割り当て：前日21時までに、運転する家庭が行います<br>'
         + '締切を過ぎた場合は、LINEで個別にご相談ください。')
     + sec('fare','金額の決まり方',
@@ -517,12 +520,12 @@ function statusBandHtml(ev, offers, reqs, assignOf){
                      .reduce(function(sum, r){ return sum + r.seats; }, 0);
   var undecidedSeats = reqSeats - assigned;
   var band, seats = '<div class="seats">'
-    + '<div><div style="color:#2e7d32">' + ICON_PEOPLE + '</div><div class="lab">席出せます</div>'
-    + '<div class="num" style="color:#2e7d32">' + offerSeats + '席</div></div>'
-    + '<div><div style="color:#ef6c00">' + ICON_PEOPLE + '</div><div class="lab">乗せてほしい</div>'
+    + '<div><div style="color:#ef6c00">' + ICON_PEOPLE + '</div><div class="lab">乗りたい</div>'
     + '<div class="num" style="color:#ef6c00">' + reqSeats + '席</div></div>'
+    + '<div><div style="color:#2e7d32">' + ICON_PEOPLE + '</div><div class="lab">運転できます</div>'
+    + '<div class="num" style="color:#2e7d32">' + offerSeats + '席</div></div>'
     + '<div><div style="height:20px"></div><div class="lab">残り</div>'
-    + '<div class="num" style="color:#ef6c00">' + Math.max(0, offerSeats - assigned) + '席</div></div></div>';
+    + '<div class="num" style="color:#ef6c00">' + Math.max(0, offerSeats - assigned) + '席</div></div>' + '</div>';
   if (!offers.length && !reqs.length)
     band = '<div class="statusband none">まだ登録がありません</div>';
   else if (undecidedSeats > Math.max(0, offerSeats - assigned))
@@ -600,7 +603,7 @@ function recruitHtml(){
       h += '</div>';
     });
     undecided.forEach(function(r){
-      h += '<div class="row"><span><span style="color:#2e7d32;font-weight:bold">乗せてほしい</span> '
+      h += '<div class="row"><span><span style="color:#ef6c00;font-weight:bold">乗りたい</span> '
          + esc(r.family)
          + (r.detail ? ' ' + esc(r.detail) : r.seats + '人')
          + '（' + esc(r.leg) + '）</span>'
@@ -622,8 +625,10 @@ function recruitHtml(){
       }
     });
     if (ev.status !== '実施済み' && ev.status !== '中止' && priceOf(ev.place) > 0){
-      h += '<div class="btns"><button class="green" onclick="entryForm(' + ev.id + ',\'request\')">乗せてほしい</button>'
-         + '<button class="orange" onclick="entryForm(' + ev.id + ',\'offer\')">席出せます</button></div>'
+      h += '<div class="btns"><button class="orange" onclick="entryForm(' + ev.id + ',\'request\')">'
+         + '<span class="en">RIDE</span><span class="ja">乗りたい</span></button>'
+         + '<button class="green" onclick="entryForm(' + ev.id + ',\'offer\')">'
+         + '<span class="en">DRIVE</span><span class="ja">運転できます</span></button></div>'
          + '<div style="display:flex;gap:8px;font-size:12px;text-align:center;margin-top:4px">'
          + '<div style="flex:1">' + (deadlinePassed(ev.date, 3)
               ? '<span style="color:#bbb">' + deadlineOf(ev.date, 3) + 'まで（〆切済み）</span>'
@@ -738,7 +743,7 @@ function entryForm(eventId, type){
 function formHtml(eventId, type){
   var mine = myFamily();
   return '<div style="border-top:1px solid #eee;margin-top:12px;padding-top:10px">'
-    + '<div class="formhead"><h2>' + (type==='offer' ? '席出せます' : '乗せてほしい') + '</h2>'
+    + '<div class="formhead"><h2>' + (type==='offer' ? 'DRIVE（運転できます）' : 'RIDE（乗りたい）') + '</h2>'
     + '<button class="close" onclick="hideForm()">×</button></div>'
     + '<label>あなたの家庭</label><select id="fFamily">'
     + '<option value=""' + (mine ? '' : ' selected') + '>―― 選択してください ――</option>'
