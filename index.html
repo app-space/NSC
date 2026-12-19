@@ -1,4 +1,4 @@
-<!-- 成増サッカークラブ ポータル版 更新: 2026-12-19 14:11 Bandの基本練習は「仮」ではなく練習として表示 -->
+<!-- 成増サッカークラブ ポータル版 更新: 2026-12-19 14:14 Bandの周年・記念日イベントを表示しない -->
 <!DOCTYPE html>
 <!-- 配車調整アプリ画面 Cloudflare版 更新: 2026-12-19 版
      変更: シンプル表示／席出せます緑・乗せてほしいオレンジ／
@@ -240,6 +240,7 @@ function loadWeather(date){
     .catch(function(){ el.textContent = ''; });
 }
 function isFirstGradeBand(e){
+  if (/周年|記念日|anniversary/i.test(e.title)) return false; // Bandの通知系イベントは予定ではない
   if (/1年|U7/i.test(e.title)) return true;
   if (/U\d+|[2-6]年/i.test(e.title)) return false;
   return true; // 学年表記なしの仮大会は載せる
