@@ -1,4 +1,4 @@
-<!-- 成増サッカークラブ ポータル版 更新: 2026-12-19 16:15 ボタンを乗りたい／運転できますに -->
+<!-- 成増サッカークラブ ポータル版 更新: 2026-12-19 16:20 残りの数字をグレーに -->
 <!DOCTYPE html>
 <!-- 配車調整アプリ画面 Cloudflare版 更新: 2026-12-19 版
      変更: シンプル表示／席出せます緑・乗せてほしいオレンジ／
@@ -271,7 +271,7 @@ function rideStatusHtml(ev){
     + '<div><div style="color:#2e7d32">' + ICON_PEOPLE + '</div><div class="lab">運転できます</div>'
     + '<div class="num" style="color:#2e7d32">' + offerSeats + '席</div></div>'
     + '<div><div style="height:20px"></div><div class="lab">残り</div>'
-    + '<div class="num" style="color:#ef6c00">' + Math.max(0, offerSeats - assignedSeats) + '席</div></div>'
+    + '<div class="num" style="color:#555">' + Math.max(0, offerSeats - assignedSeats) + '席</div></div>'
     + '</div>'
     + lines
     + '<div class="btns"><button class="plain" onclick="showTab(\'recruit\')">配車で調整する</button></div>';
@@ -524,7 +524,7 @@ function statusBandHtml(ev, offers, reqs, assignOf){
     + '<div><div style="color:#2e7d32">' + ICON_PEOPLE + '</div><div class="lab">運転できます</div>'
     + '<div class="num" style="color:#2e7d32">' + offerSeats + '席</div></div>'
     + '<div><div style="height:20px"></div><div class="lab">残り</div>'
-    + '<div class="num" style="color:#ef6c00">' + Math.max(0, offerSeats - assigned) + '席</div></div>' + '</div>';
+    + '<div class="num" style="color:#555">' + Math.max(0, offerSeats - assigned) + '席</div></div>' + '</div>';
   if (!offers.length && !reqs.length)
     band = '<div class="statusband none">まだ登録がありません</div>';
   else if (undecidedSeats > Math.max(0, offerSeats - assigned))
