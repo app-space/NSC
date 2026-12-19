@@ -702,7 +702,7 @@ function recruitHtml(){
       var riders = reqs.filter(function(r){ return assignOf[r.id]===o.id; });
       var used = riders.reduce(function(sum, r){ return sum + r.seats; }, 0);
       var left = Math.max(0, o.seats - used);
-      h += '<div class="driverline"><div class="row"><span>' + ICON_CAR + ' ' + esc(o.family)
+      h += '<div class="driverline"><div class="row"><span>' + ICON_CAR + ' ' + esc(shortFam(o.family))
          + '（残り' + left + '席・' + esc(o.leg) + '）</span>'
          + (ev.status==='調整中'
               ? '<button class="cancel" onclick="delEntry(' + o.id + ')">取消</button>' : '')
