@@ -568,12 +568,18 @@ function homeHtml(){
     + '</div>';
   return h;
 }
+function playVideo(id){
+  var f = document.getElementById('ytPlayer');
+  if (f) f.src = 'https://www.youtube.com/embed/' + id + '?autoplay=1&rel=0';
+  var el = document.getElementById('ytPlayerWrap');
+  if (el) el.scrollIntoView({behavior:'smooth', block:'center'});
+}
 function videoHtml(){
   var dates = Object.keys(VIDEOS).sort().reverse();
   var list = dates.map(function(d){
     var vids = VIDEOS[d];
     var links = vids.map(function(v){
-      return '<a href="https://youtu.be/' + v[0] + '" target="_blank" rel="noopener" '
+      return '<a href="#" onclick="playVideo(\'' + v[0] + '\');return false;" '
         + 'style="display:block;padding:6px 0;color:#2e7d32;text-decoration:none">▶ ' + esc(v[1]) + '</a>';
     }).join('');
     var sub = vids[0][1].replace(/\s*\d+\s*(VS|vs|-|前半|後半).*$/, '').replace(/\s+\d+$/, '').trim();
@@ -582,16 +588,15 @@ function videoHtml(){
       + '<span style="display:block;font-size:13px;color:#777;margin-top:2px">' + esc(sub) + '</span></summary>'
       + '<div style="font-size:14px;margin-top:4px">' + links + '</div></details>';
   }).join('');
-  return '<div class="card"><h2>日付から見る</h2>' + list + '</div>'
-    + '<div class="card"><h2>試合・練習動画</h2>'
-    + '<div class="meta">YouTube限定公開プレイリスト</div>'
+  return '<div class="card" id="ytPlayerWrap"><h2>試合・練習動画</h2>'
     + '<div style="position:relative;padding-top:56.25%">'
-    + '<iframe src="https://www.youtube.com/embed/videoseries?list=PLMwOKtjEBloM" '
+    + '<iframe id="ytPlayer" src="https://www.youtube.com/embed/' + VIDEOS[dates[0]][0][0] + '?rel=0" '
     + 'style="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:8px" '
     + 'allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>'
-    + '<div class="btns"><a href="https://youtube.com/playlist?list=PLMwOKtjEBloM" target="_blank" rel="noopener" '
-    + 'style="flex:1;text-align:center;padding:10px;border:1px solid #2e7d32;border-radius:8px;color:#2e7d32;text-decoration:none;font-size:14px">YouTubeで開く</a></div>'
-    + '</div>';
+    + '<div class="meta" style="margin-top:6px">下の一覧から選ぶと、ここで再生されます</div></div>'
+    + '<div class="card"><h2>日付から見る</h2>' + list + '</div>'
+    + '<div class="card"><div class="btns"><a href="https://youtube.com/playlist?list=PLMwOKtjEBloM" target="_blank" rel="noopener" '
+    + 'style="flex:1;text-align:center;padding:10px;border:1px solid #2e7d32;border-radius:8px;color:#2e7d32;text-decoration:none;font-size:14px">YouTubeプレイリストで開く</a></div></div>';
 }
 function toggleAbout(){ window.showAbout = !window.showAbout; render(); }
 function aboutHtml(){
