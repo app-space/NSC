@@ -120,7 +120,7 @@
   <div class="head"><h1>Narimasu Soccer Club <span style="font-size:12px;color:#888">1年生</span></h1>
     <span style="display:flex;gap:8px">
     <button class="help" onclick="toggleAbout()" aria-label="このアプリについて">?</button></span></div>
-  <div id="about"></div>
+  <div id="about" style="display:none;position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top) + 16px) 12px 90px"></div>
   <div class="tabs" id="subTabs" style="display:none">
     <button id="tabRecruit" class="on" onclick="showTab('recruit')">募集</button>
     <button id="tabSettle" onclick="showTab('settle')">精算</button>
@@ -254,7 +254,10 @@ function render(){
   if (!D) return;
   document.getElementById('main').innerHTML =
     tab==='home' ? homeHtml() : tab==='recruit' ? recruitHtml() : tab==='settle' ? settleHtml() : videoHtml();
-  document.getElementById('about').innerHTML = window.showAbout ? aboutHtml() : '';
+  var aboutEl = document.getElementById('about');
+  aboutEl.innerHTML = window.showAbout ? aboutHtml() : '';
+  aboutEl.style.display = window.showAbout ? 'block' : 'none';
+  document.body.style.overflow = window.showAbout ? 'hidden' : '';
 }
 
 
