@@ -371,6 +371,10 @@ function pastBandList(){
   return out.sort(function(a, b){ return (b.date + b.time).localeCompare(a.date + a.time); });
 }
 function rideInfoHtml(date){
+  var recs0 = (D.records || []).filter(function(r){ return r.date === date; });
+  if (recs0.length)
+    return '<div style="color:#2e7d32;font-size:13px">' + ICON_CAR + ' '
+      + recs0.map(function(r){ return esc(r.driver) + ' ← ' + esc(r.rider); }).join('、') + '</div>';
   var ev = (D.events || []).filter(function(x){ return x.date === date; })[0];
   var assignOf = {};
   (D.assignments || []).forEach(function(a){ assignOf[a.requestId] = a.offerId; });
