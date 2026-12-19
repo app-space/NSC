@@ -407,7 +407,10 @@ function pastRowsHtml(){
       + '<div style="flex:1;min-width:0"><div>'
       + '<span class="kindpill" style="background:' + (e.basic ? '#eee' : (type === '試合' ? '#fdebd7' : '#e2f0e2'))
       + ';color:' + (e.basic ? '#999' : kindColor(type)) + '">' + type + '</span>'
-      + '<b>' + (e.time ? esc(e.time) + '集合' : '') + '</b></div>'
+      + '<b>' + (e.time ? esc(e.time) + '集合' : '') + '</b>'
+      + ((D.events || []).some(function(x){ return x.date === e.date && x.status === '中止'; })
+          ? ' <span style="color:#c62828;font-weight:bold">中止</span>' : '')
+      + '</div>'
       + '<div style="color:#777;font-size:13px">'
       + (name !== '練習' ? esc(name) + (place ? '・' : '') : '') + esc(place || '') + '</div>'
       + rideInfoHtml(e.date)
