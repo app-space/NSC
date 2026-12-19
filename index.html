@@ -1,4 +1,4 @@
-<!-- 成増サッカークラブ ポータル版 更新: 2026-12-19 15:35 今後の予定に月の区切り -->
+<!-- 成増サッカークラブ ポータル版 更新: 2026-12-19 15:45 配車タブをホームと揃えた見た目に -->
 <!DOCTYPE html>
 <!-- 配車調整アプリ画面 Cloudflare版 更新: 2026-12-19 版
      変更: シンプル表示／席出せます緑・乗せてほしいオレンジ／
@@ -60,6 +60,10 @@
                text-align: center; padding: 5px 0 4px; }
   .datebadge .d { font-size: 20px; font-weight: bold; line-height: 1.1; }
   .datebadge .w { font-size: 11px; color: #2e7d32; }
+  .statusband { border-radius: 10px; padding: 8px 12px; font-weight: bold; margin: 10px 0 4px; }
+  .statusband.ok { background: #e2f0e2; color: #1b7a43; }
+  .statusband.warn { background: #fdebd7; color: #e65100; }
+  .statusband.none { background: #f2f2f2; color: #888; }
   .kindpill { display: inline-block; border-radius: 6px; padding: 0 7px;
               font-size: 12px; font-weight: bold; margin-right: 6px; }
   .meta { font-size: 12px; color: #888; margin-bottom: 8px; }
@@ -496,6 +500,31 @@ function aboutHtml(){
   return h;
 }
 
+function statusBandHtml(ev, offers, reqs, assignOf){
+  var offerSeats = offers.reduce(function(sum, o){ return sum + o.seats; }, 0);
+  var reqSeats = reqs.reduce(function(sum, r){ return sum + r.seats; }, 0);
+  var assigned = reqs.filter(function(r){ return assignOf[r.id]; })
+                     .reduce(function(sum, r){ return sum + r.seats; }, 0);
+  var undecidedSeats = reqSeats - assigned;
+  var band, seats = '<div class="seats">'
+    + '<div><div style="color:#2e7d32">' + ICON_PEOPLE + '</div><div class="lab">席出せます</div>'
+    + '<div class="num" style="color:#2e7d32">' + offerSeats + '席</div></div>'
+    + '<div><div style="color:#ef6c00">' + ICON_PEOPLE + '</div><div class="lab">乗せてほしい</div>'
+    + '<div class="num" style="color:#ef6c00">' + reqSeats + '席</div></div>'
+    + '<div><div style="height:20px"></div><div class="lab">残り</div>'
+    + '<div class="num" style="color:#ef6c00">' + Math.max(0, offerSeats - assigned) + '席</div></div></div>';
+  if (!offers.length && !reqs.length)
+    band = '<div class="statusband none">まだ登録がありません</div>';
+  else if (undecidedSeats > Math.max(0, offerSeats - assigned))
+    band = '<div class="statusband warn">あと' + (undecidedSeats - Math.max(0, offerSeats - assigned)) + '席必要です</div>';
+  else if (undecidedSeats > 0)
+    band = '<div class="statusband warn">未決定の家庭があります</div>';
+  else if (reqs.length)
+    band = '<div class="statusband ok">✓ 全員乗れます</div>';
+  else
+    band = '<div class="statusband ok">席に空きがあります</div>';
+  return band + seats;
+}
 function recruitHtml(){
   var h = '';
   var today = new Date();
@@ -516,16 +545,25 @@ function recruitHtml(){
     var undecided = reqs.filter(function(r){ return !assignOf[r.id]; });
     var pl = null;
     D.places.forEach(function(p){ if (p.name === ev.place) pl = p; });
-    h += '<div class="card"><h2>' + fmtDate(ev.date) + ' ' + esc(ev.place)
-       + (ev.status==='実施済み' ? '（実施済み）' : ev.status==='中止' ? '（中止）' : '') + '</h2>'
-       + '<div class="meta" style="margin-bottom:2px">'
+    var dd = new Date(ev.date + 'T00:00:00');
+    h += '<div class="card"><div style="display:flex;gap:12px;align-items:center">'
+       + '<div class="datebadge"><div class="d">' + dd.getDate() + '</div>'
+       + '<div class="w">' + '日月火水木金土'[dd.getDay()] + '</div></div>'
+       + '<div style="flex:1;min-width:0"><div style="font-size:17px;font-weight:bold">'
+       + fmtDate(ev.date) + ' ' + esc(ev.place)
+       + (ev.status==='実施済み' ? '（実施済み）' : ev.status==='中止' ? ' <span style="color:#c62828">中止</span>' : '')
+       + '</div><div class="meta">'
        + (ev.meetTime ? '集合 ' + esc(ev.meetTime) : '')
        + (ev.meetTime && ev.practiceTime ? '　' : '')
-       + (ev.practiceTime ? '練習 ' + esc(ev.practiceTime) : '') + '</div>'
-       + '<div class="meta">'
+       + (ev.practiceTime ? '練習 ' + esc(ev.practiceTime) : '')
+       + ((ev.meetTime || ev.practiceTime) ? '　' : '')
+       + (priceOf(ev.place) > 0 ? '往復' + priceOf(ev.place) + '円' : '近いため配車は無しです')
+       + '</div>'
        + (pl && (pl.distance || pl.travel)
-            ? '赤塚小から' + esc(pl.distance) + (pl.distance && pl.travel ? '・' : '') + esc(pl.travel) + '　' : '')
-       + (priceOf(ev.place) > 0 ? priceOf(ev.place) + '円（往復）' : '近いため配車は無しです') + '</div>'
+            ? '<div class="meta">赤塚小から' + esc(pl.distance)
+              + (pl.distance && pl.travel ? '・' : '') + esc(pl.travel) + '</div>' : '')
+       + '</div></div>'
+       + (priceOf(ev.place) > 0 && ev.status === '調整中' ? statusBandHtml(ev, offers, reqs, assignOf) : '')
        + (ev.status!=='実施済み' && priceOf(ev.place) > 0
             ? '<div style="font-size:13px;margin-bottom:8px">'
               + (deadlinePassed(ev.date, 1)
@@ -536,7 +574,7 @@ function recruitHtml(){
       var riders = reqs.filter(function(r){ return assignOf[r.id]===o.id; });
       var used = riders.reduce(function(sum, r){ return sum + r.seats; }, 0);
       var left = Math.max(0, o.seats - used);
-      h += '<div class="row"><span>' + ICON_CAR + ' ' + esc(o.family)
+      h += '<div class="driverline"><div class="row"><span>' + ICON_CAR + ' ' + esc(o.family)
          + '（残り' + left + '席・' + esc(o.leg) + '）</span>'
          + (ev.status==='調整中'
               ? '<button class="cancel" onclick="delEntry(' + o.id + ')">取消</button>' : '')
@@ -549,6 +587,7 @@ function recruitHtml(){
                 ? '<button class="cancel" onclick="delEntry(' + r.id + ')">取消</button>' : '')
            + '</div>';
       });
+      h += '</div>';
     });
     undecided.forEach(function(r){
       h += '<div class="row"><span><span style="color:#2e7d32;font-weight:bold">乗せてほしい</span> '
