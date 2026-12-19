@@ -600,7 +600,7 @@ function aboutHtml(){
     + sec('deadline','締切の目安',
         '・乗りたい：練習日の3日前 21時まで<br>'
         + '・運転できます：練習日の2日前 21時まで<br>'
-        + '・割り当て：前日21時までに、運転する家庭が行います<br>'
+        + '・割り当て：乗りたいの登録がそろったタイミングで、遅くとも前日までに運転する家庭が行います<br>'
         + '締切を過ぎた場合は、LINEで個別にご相談ください。')
     + sec('fare','金額の決まり方',
         'ガソリン代の実費を目安に場所ごとに決めています（燃費10km/L、180円/L）。'
@@ -700,8 +700,8 @@ function recruitHtml(){
        + (ev.status!=='実施済み' && priceOf(ev.place) > 0
             ? '<div style="font-size:13px;margin-bottom:8px">'
               + (deadlinePassed(ev.date, 1)
-                  ? '<span style="color:#bbb">割り当て日：' + deadlineOf(ev.date, 1) + '（済み）</span>'
-                  : '割り当て日：' + deadlineOf(ev.date, 1))
+                  ? '<span style="color:#bbb">割り当て締切：' + deadlineOf(ev.date, 1) + '（済み）</span>'
+                  : '割り当て締切：' + deadlineOf(ev.date, 1))
               + '</div>' : '');
     offers.forEach(function(o){
       var riders = reqs.filter(function(r){ return assignOf[r.id]===o.id; });
