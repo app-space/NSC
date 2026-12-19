@@ -359,6 +359,10 @@ function placeKey(place){
       return keys[i];
   return place;
 }
+function bandKind(e){
+  if (/大会|TRM|杯|リーグ/.test(e.title)) return '試合';
+  return e.kind;
+}
 function mergedSchedule(){
   var future = D.events.filter(function(ev){ return !eventPassed(ev); });
   var items = future.map(function(ev){
@@ -373,7 +377,7 @@ function mergedSchedule(){
     if (hit){
       if (e.basic){ if (!hit.confirmed) hit.basicOnly = true; }
       else { hit.confirmed = true; hit.basicOnly = false; }
-      hit.kind = e.kind;
+      hit.kind = bandKind(e);
       if (!hit.practice && e.endTime) hit.practice = '〜' + e.endTime;
       hit.name = bandName(e.title);
       hit.deadline = bandDeadline(e.title);
@@ -382,7 +386,7 @@ function mergedSchedule(){
       if (label) hit.place = label;
     } else {
       items.push({ date: e.date, time: e.time || '', practice: e.endTime ? '〜' + e.endTime : '', place: bandPlaceLabel(e.title),
-                   name: bandName(e.title), kind: e.kind, deadline: bandDeadline(e.title), ev: null, description: e.description || '',
+                   name: bandName(e.title), kind: bandKind(e), deadline: bandDeadline(e.title), ev: null, description: e.description || '',
                    basicOnly: !!(e.basic || e.kind === '仮') });
     }
   });
