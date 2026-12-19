@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 配車調整アプリ画面 GitHub Pages版 更新: 2026-12-18 版
+<!-- 配車調整アプリ画面 Cloudflare版 更新: 2026-12-19 版
      変更: シンプル表示／席出せます緑・乗せてほしいオレンジ／
      家庭選択プレースホルダー／乗せてほしい人数入力／
      練習日追加・実施済みは管理者モードのみ -->
@@ -76,9 +76,9 @@
 
 <script>
 // GitHub Pages版: データの読み書きはApps Scriptの窓口へ問い合わせる
-var API_URL = 'https://script.google.com/macros/s/AKfycbzvnA0JtGvGkP2kV2E_opGhI2HZwJKxyASHUJX-jAexzgFZhRAXrYyYbs9LSswgeibp/exec';
+var API_URL = 'https://nsc-api.toshi1989.workers.dev';
 function apiCall(fn, args, onOk, onErr){
-  fetch(API_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
+  fetch(API_URL, {method:'POST', headers:{'Content-Type':'application/json'},
     body: JSON.stringify({fn:fn, args:args})})
   .then(function(r){ return r.json(); })
   .then(function(j){ if(j && j.error){ onErr(new Error(j.error)); } else { onOk(j); } })
