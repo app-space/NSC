@@ -7,7 +7,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>配車調整</title>
+<title>成増サッカークラブ</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: -apple-system, sans-serif; margin: 0; background: #fff; color: #222; }
@@ -62,10 +62,15 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="head"><h1>配車調整</h1>
+  <div class="head"><h1>成増サッカークラブ</h1>
     <button class="help" onclick="toggleAbout()" aria-label="このアプリについて">?</button></div>
   <div id="about"></div>
   <div class="tabs">
+    <button id="tabHome" class="on" onclick="showTab('home')">ホーム</button>
+    <button id="tabRide" onclick="showTab('recruit')">配車</button>
+    <button id="tabVideo" onclick="showTab('video')">動画</button>
+  </div>
+  <div class="tabs" id="subTabs" style="display:none">
     <button id="tabRecruit" class="on" onclick="showTab('recruit')">募集</button>
     <button id="tabSettle" onclick="showTab('settle')">精算</button>
   </div>
@@ -97,7 +102,7 @@ var google = { script: { get run(){
 }}};
 </script>
 <script>
-var D = null, tab = 'recruit';
+var D = null, tab = 'home';
 var WD = ['日','月','火','水','木','金','土'];
 
 function esc(s){ return String(s).replace(/[&<>"']/g, function(c){
@@ -135,6 +140,10 @@ function myFamily(){
   try { return localStorage.getItem('soccer_myFamily') || ''; } catch(e){ return ''; }
 }
 function showTab(t){ tab = t;
+  document.getElementById('tabHome').className = t==='home' ? 'on' : '';
+  document.getElementById('tabRide').className = (t==='recruit'||t==='settle') ? 'on' : '';
+  document.getElementById('tabVideo').className = t==='video' ? 'on' : '';
+  document.getElementById('subTabs').style.display = (t==='recruit'||t==='settle') ? 'flex' : 'none';
   document.getElementById('tabRecruit').className = t==='recruit' ? 'on' : '';
   document.getElementById('tabSettle').className = t==='settle' ? 'on' : '';
   render();
@@ -153,8 +162,54 @@ function run(){ saving(true);
 function render(){
   if (!D) return;
   document.getElementById('main').innerHTML =
-    tab==='recruit' ? recruitHtml() : settleHtml();
+    tab==='home' ? homeHtml() : tab==='recruit' ? recruitHtml() : tab==='settle' ? settleHtml() : videoHtml();
   document.getElementById('about').innerHTML = window.showAbout ? aboutHtml() : '';
+}
+
+
+function homeHtml(){
+  var today = new Date();
+  var todayStr = today.getFullYear() + '-'
+    + ('0' + (today.getMonth()+1)).slice(-2) + '-' + ('0' + today.getDate()).slice(-2);
+  var future = D.events.filter(function(ev){ return ev.date >= todayStr; });
+  var h = '';
+  if (future.length){
+    var ev = future[0];
+    h += '<div class="card"><h2>次の練習</h2>'
+      + '<div style="font-size:17px;font-weight:bold">' + fmtDate(ev.date) + ' ' + esc(ev.place) + '</div>'
+      + '<div class="meta">'
+      + (ev.meetTime ? '集合 ' + esc(ev.meetTime) : '')
+      + (ev.practiceTime ? '・練習 ' + esc(ev.practiceTime) : '')
+      + '</div></div>';
+    if (future.length > 1){
+      h += '<div class="card"><h2>今後の予定</h2>';
+      future.slice(1, 5).forEach(function(e){
+        h += '<div class="line">' + fmtDate(e.date) + ' ' + esc(e.place)
+          + (e.meetTime ? '（集合 ' + esc(e.meetTime) + '）' : '') + '</div>';
+      });
+      h += '</div>';
+    }
+  } else {
+    h += '<div class="card"><h2>次の練習</h2><div class="meta">予定はまだ登録されていません</div></div>';
+  }
+  h += '<div class="card"><h2>配車調整</h2>'
+    + '<div class="meta">送迎の募集と実費分担の精算はこちら</div>'
+    + '<div class="btns"><button class="offer" onclick="showTab(\'recruit\')">配車を開く</button></div></div>'
+    + '<div class="card"><h2>動画</h2>'
+    + '<div class="meta">試合・練習動画のプレイリスト</div>'
+    + '<div class="btns"><button class="offer" onclick="showTab(\'video\')">動画を開く</button></div></div>';
+  return h;
+}
+function videoHtml(){
+  return '<div class="card"><h2>試合・練習動画</h2>'
+    + '<div class="meta">YouTube限定公開プレイリスト</div>'
+    + '<div style="position:relative;padding-top:56.25%">'
+    + '<iframe src="https://www.youtube.com/embed/videoseries?list=PLMwOKtjEBloM" '
+    + 'style="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:8px" '
+    + 'allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>'
+    + '<div class="btns"><a href="https://youtube.com/playlist?list=PLMwOKtjEBloM" target="_blank" rel="noopener" '
+    + 'style="flex:1;text-align:center;padding:10px;border:1px solid #2e7d32;border-radius:8px;color:#2e7d32;text-decoration:none;font-size:14px">YouTubeで開く</a></div>'
+    + '</div>';
 }
 function toggleAbout(){ window.showAbout = !window.showAbout; render(); }
 function aboutHtml(){
