@@ -1,4 +1,4 @@
-<!-- 成増サッカークラブ ポータル版 更新: 2026-12-19 13:21 -->
+<!-- 成増サッカークラブ ポータル版 更新: 2026-12-19 13:32 Bandの予定表示・お知らせ表示修正 -->
 <!DOCTYPE html>
 <!-- 配車調整アプリ画面 Cloudflare版 更新: 2026-12-19 版
      変更: シンプル表示／席出せます緑・乗せてほしいオレンジ／
@@ -261,13 +261,23 @@ function homeHtml(){
     if (future.length > 1){
       h += '<div class="card"><h2>今後の予定</h2>';
       future.slice(1, 5).forEach(function(e){
-        h += '<div class="line">' + fmtDate(e.date) + ' ' + esc(e.place)
+        h += '<div class="line">' + (e.kind ? '<span style="color:' + (e.kind==='試合' ? '#ef6c00' : '#2e7d32') + ';font-weight:bold">' + esc(e.kind) + '</span> ' : '') + fmtDate(e.date) + ' ' + esc(e.place)
           + (e.meetTime ? '（集合 ' + esc(e.meetTime) + '）' : '') + '</div>';
       });
       h += '</div>';
     }
   } else {
     h += '<div class="card"><h2>次の練習</h2><div class="meta">予定はまだ登録されていません</div></div>';
+  }
+  if (D.bandEvents && D.bandEvents.length){
+    h += '<div class="card"><h2>Bandの予定</h2>';
+    D.bandEvents.slice(0, 5).forEach(function(e){
+      h += '<div class="line">' + (e.kind ? '<span style="color:' + (e.kind==='試合' ? '#ef6c00' : '#2e7d32') + ';font-weight:bold">' + esc(e.kind) + '</span> ' : '') + fmtDate(e.date)
+        + (e.time ? ' ' + esc(e.time) : '') + '　' + esc(e.title)
+        + (e.location ? '<div class="meta">' + esc(e.location) + '</div>' : '')
+        + '</div>';
+    });
+    h += '</div>';
   }
   h += '<div class="card"><h2>リンク</h2>'
     + '<div class="line"><a href="https://www.band.us/band/102015755/post" target="_blank" rel="noopener" style="color:#2e7d32">Band（予定・連絡）</a></div>'
