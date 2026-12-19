@@ -1,4 +1,4 @@
-<!-- 成増サッカークラブ ポータル版 更新: 2026-12-19 15:05 ヘルプをポータル用に書き直し -->
+<!-- 成増サッカークラブ ポータル版 更新: 2026-12-19 15:10 今後の予定に練習時間も表示 -->
 <!DOCTYPE html>
 <!-- 配車調整アプリ画面 Cloudflare版 更新: 2026-12-19 版
      変更: シンプル表示／席出せます緑・乗せてほしいオレンジ／
@@ -287,7 +287,7 @@ function placeKey(place){
 function mergedSchedule(){
   var future = D.events.filter(function(ev){ return !eventPassed(ev); });
   var items = future.map(function(ev){
-    return { date: ev.date, time: ev.meetTime || '', place: ev.place, name: '練習',
+    return { date: ev.date, time: ev.meetTime || '', practice: ev.practiceTime || '', place: ev.place, name: '練習',
              kind: '練習', deadline: '', ev: ev };
   });
   (D.bandEvents || []).filter(isFirstGradeBand).forEach(function(e){
@@ -297,12 +297,13 @@ function mergedSchedule(){
     });
     if (hit){
       hit.kind = e.kind;
+      if (!hit.practice && e.endTime) hit.practice = '〜' + e.endTime;
       hit.name = bandName(e.title);
       hit.deadline = bandDeadline(e.title);
       var label = bandPlaceLabel(e.title);
       if (label) hit.place = label;
     } else {
-      items.push({ date: e.date, time: e.time || '', place: bandPlaceLabel(e.title),
+      items.push({ date: e.date, time: e.time || '', practice: e.endTime ? '〜' + e.endTime : '', place: bandPlaceLabel(e.title),
                    name: bandName(e.title), kind: e.kind, deadline: bandDeadline(e.title), ev: null,
                    basicOnly: !!(e.basic || e.kind === '仮') });
     }
@@ -335,6 +336,7 @@ function homeHtml(){
           + encodeURIComponent(next.place.indexOf('アーバン') === 0 ? '和光スポーツアイランド' : next.place)
           + '" target="_blank" rel="noopener" style="color:#2e7d32;text-decoration:none">'
           + esc(next.place) + ' ' + ICON_PIN + '</a></div>' : '')
+      + (next.practice ? '<div class="meta">練習 ' + esc(next.practice) + '</div>' : '')
       + (next.name && next.name !== '練習' ? '<div class="meta">' + esc(next.name) + '</div>' : '')
       + '';
     if (!cancelled){
@@ -362,7 +364,8 @@ function homeHtml(){
         h += '<div class="line" style="border-bottom:1px solid #f0f0f0;padding:6px 0">'
           + '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">'
           + '<span><span style="color:' + (it.basicOnly ? '#999' : kindColor(type)) + ';font-weight:bold">' + esc(label) + '</span> '
-          + fmtDate(it.date) + (it.time ? ' ' + esc(it.time) : '')
+          + fmtDate(it.date) + (it.time ? ' ' + esc(it.time) + '集合' : '')
+          + (it.practice ? ' <span style="color:#888;font-size:13px">練習' + esc(it.practice) + '</span>' : '')
           + (it.ev && priceOf(it.ev.place) > 0 && !itCancelled ? ' ' + ICON_CAR : '')
           + (itCancelled ? ' <span style="color:#c62828;font-weight:bold">中止</span>' : '')
           + '</span>'
