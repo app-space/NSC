@@ -371,21 +371,20 @@ function pastBandList(){
   return out.sort(function(a, b){ return (b.date + b.time).localeCompare(a.date + a.time); });
 }
 function rideInfoHtml(date){
-  var recs = (D.records || []).filter(function(r){ return r.date === date; });
-  if (recs.length)
-    return '<div style="color:#2e7d32;font-size:13px">' + ICON_CAR + ' '
-      + recs.map(function(r){ return esc(r.driver) + ' ← ' + esc(r.rider); }).join('、') + '</div>';
   var ev = (D.events || []).filter(function(x){ return x.date === date; })[0];
-  if (!ev) return '';
   var assignOf = {};
   (D.assignments || []).forEach(function(a){ assignOf[a.requestId] = a.offerId; });
-  var offers = (D.entries || []).filter(function(x){ return x.eventId === ev.id && x.type === 'offer'; });
-  var reqs = (D.entries || []).filter(function(x){ return x.eventId === ev.id && x.type === 'request'; });
+  var offers = ev ? (D.entries || []).filter(function(x){ return x.eventId === ev.id && x.type === 'offer'; }) : [];
+  var reqs = ev ? (D.entries || []).filter(function(x){ return x.eventId === ev.id && x.type === 'request'; }) : [];
   var lines = offers.map(function(o){
     var riders = reqs.filter(function(r){ return assignOf[r.id] === o.id; });
     return esc(o.family) + (riders.length ? ' ← ' + riders.map(function(r){ return esc(r.family); }).join('、') : '');
   });
-  return lines.length ? '<div style="color:#2e7d32;font-size:13px">' + ICON_CAR + ' ' + lines.join('　') + '</div>' : '';
+  if (lines.length)
+    return '<div style="color:#2e7d32;font-size:13px">' + ICON_CAR + ' ' + lines.join('　') + '</div>';
+  var recs = (D.records || []).filter(function(r){ return r.date === date; });
+  return recs.length ? '<div style="color:#2e7d32;font-size:13px">' + ICON_CAR + ' '
+    + recs.map(function(r){ return esc(r.driver) + ' ← ' + esc(r.rider); }).join('、') + '</div>' : '';
 }
 function pastRowsHtml(){
   var h = '', lastMonth = '';
