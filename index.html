@@ -1,4 +1,4 @@
-<!-- 成増サッカークラブ ポータル版 更新: 2026-12-19 17:10 配車の過去表示を1つに -->
+<!-- 成増サッカークラブ ポータル版 更新: 2026-12-19 17:20 今日の分と配車情報も過去一覧に -->
 <!DOCTYPE html>
 <!-- 配車調整アプリ画面 Cloudflare版 更新: 2026-12-19 版
      変更: シンプル表示／席出せます緑・乗せてほしいオレンジ／
@@ -357,13 +357,35 @@ function kindColor(kind){
 }
 function pastBandList(){
   var seen = {}, out = [];
-  (D.pastBandEvents || []).filter(isFirstGradeBand).forEach(function(e){
+  var todayStr = new Date().toLocaleDateString('sv-SE');
+  (D.pastBandEvents || []).filter(isFirstGradeBand).filter(function(e){
+    if (e.date !== todayStr) return true;
+    var now = new Date().toTimeString().slice(0, 5);
+    return e.endTime && e.endTime <= now;
+  }).forEach(function(e){
     var key = e.date + '|' + placeKey(bandPlaceLabel(e.title) || e.location);
     if (seen[key] && !seen[key].basic) return;
     if (seen[key]) out.splice(out.indexOf(seen[key]), 1);
     seen[key] = e; out.push(e);
   });
   return out.sort(function(a, b){ return (b.date + b.time).localeCompare(a.date + a.time); });
+}
+function rideInfoHtml(date){
+  var recs = (D.records || []).filter(function(r){ return r.date === date; });
+  if (recs.length)
+    return '<div style="color:#2e7d32;font-size:13px">' + ICON_CAR + ' '
+      + recs.map(function(r){ return esc(r.driver) + ' ← ' + esc(r.rider); }).join('、') + '</div>';
+  var ev = (D.events || []).filter(function(x){ return x.date === date; })[0];
+  if (!ev) return '';
+  var assignOf = {};
+  (D.assignments || []).forEach(function(a){ assignOf[a.requestId] = a.offerId; });
+  var offers = (D.entries || []).filter(function(x){ return x.eventId === ev.id && x.type === 'offer'; });
+  var reqs = (D.entries || []).filter(function(x){ return x.eventId === ev.id && x.type === 'request'; });
+  var lines = offers.map(function(o){
+    var riders = reqs.filter(function(r){ return assignOf[r.id] === o.id; });
+    return esc(o.family) + (riders.length ? ' ← ' + riders.map(function(r){ return esc(r.family); }).join('、') : '');
+  });
+  return lines.length ? '<div style="color:#2e7d32;font-size:13px">' + ICON_CAR + ' ' + lines.join('　') + '</div>' : '';
 }
 function pastRowsHtml(){
   var h = '', lastMonth = '';
@@ -385,6 +407,7 @@ function pastRowsHtml(){
       + '<b>' + (e.time ? esc(e.time) + '集合' : '') + '</b></div>'
       + '<div style="color:#777;font-size:13px">'
       + (name !== '練習' ? esc(name) + (place ? '・' : '') : '') + esc(place || '') + '</div>'
+      + rideInfoHtml(e.date)
       + '</div></div>';
   });
   return h;
