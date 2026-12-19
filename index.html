@@ -438,10 +438,16 @@ function homeHtml(){
       + fmtDate(next.date) + (next.time ? ' ' + esc(next.time) + '集合' : '') + '</div>'
       + (next.place ? '<div style="font-size:19px;font-weight:bold;margin-top:2px"><a href="https://www.google.com/maps/search/'
           + encodeURIComponent(next.place.indexOf('アーバン') === 0 ? '和光スポーツアイランド' : next.place)
-          + '" target="_blank" rel="noopener" style="color:#2e7d32;text-decoration:none">'
+          + '" target="_blank" rel="noopener" style="color:' + (cancelled ? 'rgba(255,255,255,.6)' : '#2e7d32')
+          + ';text-decoration:' + (cancelled ? 'line-through' : 'none') + '">'
           + esc(next.place) + ' ' + ICON_PIN + '</a></div>' : '')
       + (next.name && next.name !== '練習' ? '<div class="meta">' + esc(next.name) + '</div>' : '')
       + '';
+    if (cancelled && next.practice){
+      h += '<div class="meta" style="border-top:1px solid rgba(255,255,255,.35);margin-top:8px;padding-top:8px;'
+        + 'color:rgba(255,255,255,.6);text-decoration:line-through">'
+        + ICON_CLOCK + ' 練習 ' + esc(next.practice) + '</div>';
+    }
     if (!cancelled){
       h += '<div class="meta" style="border-top:1px solid rgba(255,255,255,.35);margin-top:8px;padding-top:8px">'
         + (next.practice ? ICON_CLOCK + ' 練習 ' + esc(next.practice) + '　|　' : '')
