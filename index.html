@@ -1,4 +1,4 @@
-<!-- 成増サッカークラブ ポータル版 更新: 2026-12-19 14:08 配車カードの時刻・距離を二行に固定／絵文字をシンプルなアイコンに -->
+<!-- 成増サッカークラブ ポータル版 更新: 2026-12-19 14:11 Bandの基本練習は「仮」ではなく練習として表示 -->
 <!DOCTYPE html>
 <!-- 配車調整アプリ画面 Cloudflare版 更新: 2026-12-19 版
      変更: シンプル表示／席出せます緑・乗せてほしいオレンジ／
@@ -335,7 +335,7 @@ function homeHtml(){
       shown.forEach(function(it){
         var itCancelled = it.ev && it.ev.status === '中止';
         var type = it.name.indexOf('練習') >= 0 ? '練習' : '試合';
-        var label = it.kind === '仮' ? '仮・' + type : it.kind;
+        var label = type; // Bandの基本練習は仮ではないので、種類（練習／試合）だけ表示
         var placeLink = it.place
           ? '<a href="https://www.google.com/maps/search/'
             + encodeURIComponent(it.place.indexOf('アーバン') === 0 ? '和光スポーツアイランド' : it.place)
