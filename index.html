@@ -1,4 +1,4 @@
-<!-- 成増サッカークラブ ポータル版 更新: 2026-12-19 15:45 配車タブをホームと揃えた見た目に -->
+<!-- 成増サッカークラブ ポータル版 更新: 2026-12-19 15:55 更新ボタンと復帰時の自動再読込 -->
 <!DOCTYPE html>
 <!-- 配車調整アプリ画面 Cloudflare版 更新: 2026-12-19 版
      変更: シンプル表示／席出せます緑・乗せてほしいオレンジ／
@@ -106,7 +106,9 @@
 <body>
 <div class="wrap">
   <div class="head"><h1>Narimasu Soccer Club <span style="font-size:12px;color:#888">1年生</span></h1>
-    <button class="help" onclick="toggleAbout()" aria-label="このアプリについて">?</button></div>
+    <span style="display:flex;gap:8px">
+    <button class="help" onclick="hardReload()" aria-label="更新"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="vertical-align:-2px"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3v5h-5"/></svg></button>
+    <button class="help" onclick="toggleAbout()" aria-label="このアプリについて">?</button></span></div>
   <div id="about"></div>
   <div class="tabs" id="subTabs" style="display:none">
     <button id="tabRecruit" class="on" onclick="showTab('recruit')">募集</button>
@@ -196,6 +198,14 @@ function showTab(t){ tab = t;
   document.getElementById('tabSettle').className = t==='settle' ? 'on' : '';
   render();
 }
+function hardReload(){
+  location.href = location.pathname + '?v=' + Date.now();
+}
+var hiddenAt = 0;
+document.addEventListener('visibilitychange', function(){
+  if (document.hidden){ hiddenAt = Date.now(); return; }
+  if (hiddenAt && Date.now() - hiddenAt > 5 * 60 * 1000 && !window.formEvent) load();
+});
 function load(){ google.script.run.withSuccessHandler(function(d){ D = d; render(); }).getData(); }
 var pending = 0;
 function saving(on){
