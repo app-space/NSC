@@ -193,7 +193,7 @@ function deadlineHtml(dateStr, daysBefore, label, color){
        + deadlineOf(dateStr, daysBefore) + 'まで';
 }
 function priceOf(place){
-  var y = 500;
+  var y = 0;
   D.places.forEach(function(p){ if (p.name === place) y = p.yen; });
   return y;
 }
