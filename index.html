@@ -569,7 +569,19 @@ function homeHtml(){
   return h;
 }
 function videoHtml(){
-  return '<div class="card"><h2>試合・練習動画</h2>'
+  var dates = Object.keys(VIDEOS).sort().reverse();
+  var list = dates.map(function(d){
+    var vids = VIDEOS[d];
+    var links = vids.map(function(v){
+      return '<a href="https://youtu.be/' + v[0] + '" target="_blank" rel="noopener" '
+        + 'style="display:block;padding:6px 0;color:#2e7d32;text-decoration:none">▶ ' + esc(v[1]) + '</a>';
+    }).join('');
+    return '<details style="border-bottom:1px solid #eee;padding:8px 0">'
+      + '<summary style="cursor:pointer;font-weight:bold">' + fmtDate(d) + '（' + vids.length + '本）</summary>'
+      + '<div style="font-size:14px;margin-top:4px">' + links + '</div></details>';
+  }).join('');
+  return '<div class="card"><h2>日付から見る</h2>' + list + '</div>'
+    + '<div class="card"><h2>試合・練習動画</h2>'
     + '<div class="meta">YouTube限定公開プレイリスト</div>'
     + '<div style="position:relative;padding-top:56.25%">'
     + '<iframe src="https://www.youtube.com/embed/videoseries?list=PLMwOKtjEBloM" '
