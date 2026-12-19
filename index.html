@@ -248,6 +248,7 @@ function eventPassed(ev){
   return now > end;
 }
 
+var VIDEOS = {"2026-12-13": [["zVBxYQJhPJ4", "クリスマスTRM@徳丸小 1 VS 徳丸FC"], ["0I40YEQJ1cI", "クリスマスTRM@徳丸小 2 VS 桜川SC"], ["SCE7csBNdqE", "クリスマスTRM@徳丸小 3 VS徳丸FC"], ["y68uZBWinF0", "クリスマスTRM@徳丸小 4 VS桜川SC"]], "2026-12-06": [["AQv3aCIbHC8", "ジュニアカップ決勝リーグ1-前半 VS BLUE"], ["kHUdcoqWu00", "ジュニアカップ決勝リーグ1-後半 VS BLUE"], ["8ecWVaQmPqk", "ジュニアカップ決勝リーグ2-前半 VS レパードB"], ["JcnV07BI88E", "ジュニアカップ決勝リーグ2-後半 VS レパードB"], ["qDas0hbg90Y", "ジュニアカップ決勝リーグ3-前半 VS 九曜FC"], ["mXRHn-eia7Y", "ジュニアカップ決勝リーグ3-後半 VS 九曜FC"], ["7ZVFkymIG3o", "ジュニアカップ決勝リーグ4 表彰式"], ["1IDD4SBoXHQ", "ジュニアカップ決勝リーグ5 記念写真"], ["vSKeRbshuuA", "ジュニアカップ決勝リーグ6 締めの挨拶"]], "2026-11-22": [["66u86SPI5tA", "ジュニアカップ予選リーグ1-前半VS ときわ台北野"], ["6hVZ313P0K4", "ジュニアカップ予選リーグ1-後半VS ときわ台北野"], ["zQOZuzE26QQ", "ジュニアカップ予選リーグ2-前半 VS 高島平SC"], ["mZeN9UjIFQM", "ジュニアカップ予選リーグ2-後半 VS 高島平SC"], ["A4Sq8uDdevk", "ジュニアカップ予選リーグ3-前半 VS FCレパードA"], ["ujZ26QnGj8k", "ジュニアカップ予選リーグ3-後半 VS FCレパードA"]], "2026-11-01": [["LKMO9nhMRfw", "U7仲町杯 1 VS 和田ブル"], ["h2VFqyj9btU", "U7仲町杯 2 VS 大東"], ["OP3bUgDDnpY", "U7仲町杯 3-前半 VS 光和"], ["mlg12GQAipk", "U7仲町杯 3-後半 VS 光和"], ["wZILoqEFPXo", "U7仲町杯 4-前半 VS 仲町"], ["4R37FDs3tB0", "U7仲町杯 4-後半 VS 仲町"], ["cipNl7vJgyA", "U7仲町杯 4-PK VS 仲町"], ["GJ0xulKH0i4", "U7仲町杯 5-前半 VS 和田ブル"], ["6wpVjwqNmc0", "U7仲町杯 5-後半 VS 和田ブル"], ["hm1Vmj0dH3k", "U7仲町杯 6 表彰式"], ["jszbU7lawCw", "U7仲町杯 7 集合写真"]], "2026-10-18": [["a8KwktIjaMo", "TRM vs FRIENDLY-SC@西新井A-1"], ["rCFt_AQymyI", "TRM vs FRIENDLY-SC@西新井A-2"], ["bB_1dJtNKSo", "TRM vs FRIENDLY-SC@西新井A-3"], ["32BZeWUC8xQ", "TRM vs FRIENDLY-SC@西新井A-4"], ["Pq302x7wtKo", "TRM vs FRIENDLY-SC@西新井A-5"], ["-R12x2PmBuw", "TRM vs FRIENDLY-SC@西新井A-6"]], "2026-10-11": [["z5PfJ4vP5Hg", "TRM vs高島平SC@高島5小 1"], ["Gr13I0qQ_UQ", "TRM vs高島平SC@高島5小 2"], ["rgaTX7dK14I", "TRM vs高島平SC@高島5小 3"], ["UZZVDGy5nlg", "TRM vs高島平SC@高島5小 4"], ["idFyLxJGoFs", "TRM vs高島平SC@高島5小 5"], ["V3b7Eizda1Q", "TRM vs高島平SC@高島5小 6"], ["g8pDqcBfl2M", "TRM vs高島平SC@高島5小 7"]], "2026-09-27": [["oPEixp-adAU", "赤小1"], ["WNpLgxvHzHc", "赤小2"]], "2026-09-26": [["gIwwR8OHUdU", "vs城北ボレアス 1"], ["7D6PiWtABvs", "vs城北ボレアス 2"], ["BbC6JtsLfM8", "vs城北ボレアス 3"], ["0Qo1-8ur48E", "vs城北ボレアス 4"], ["d36gd1HPyRA", "vs城北ボレアス 5"], ["AZRCn-hQSAw", "vs城北ボレアス 6"], ["cw8ViqCZd8o", "vs城北ボレアス 7"], ["ghzNUddNpt4", "vs城北ボレアス 8"]], "2026-09-23": [["b4gZ3hb3RX0", "練習1"], ["deSa9hQb1aw", "練習2"]], "2026-09-22": [["pagkYhxSWg8", "練習1"], ["p3N37UEQqXk", "練習2"], ["qxlGRPnozCg", "練習3"], ["3Y1PFGcJvzo", "練習4"], ["BMlKn78ewRc", "練習5"]]};
 function shortFam(name){ return String(name).replace(/（[^）]*）/g, ''); }
 function rideStatusHtml(ev){
   if (ev.status === '中止')
@@ -401,6 +402,16 @@ function rideInfoHtml(date){
   return recs.length ? '<div style="color:#2e7d32;font-size:13px">' + ICON_CAR + ' '
     + recs.map(function(r){ return esc(r.driver) + ' ← ' + esc(r.rider); }).join('、') + '</div>' : '';
 }
+function videoLinksHtml(date){
+  var vids = VIDEOS[date];
+  if (!vids || !vids.length) return '';
+  var links = vids.map(function(v){
+    return '<a href="https://youtu.be/' + v[0] + '" target="_blank" rel="noopener" '
+      + 'style="display:block;padding:6px 0;color:#2e7d32;text-decoration:none">▶ ' + esc(v[1]) + '</a>';
+  }).join('');
+  return '<details style="margin-top:2px"><summary style="cursor:pointer;font-size:13px;color:#2e7d32">'
+    + '動画（' + vids.length + '本）</summary><div style="font-size:13px;margin-top:2px">' + links + '</div></details>';
+}
 function pastRowsHtml(){
   var h = '', lastMonth = '';
   pastBandList().forEach(function(e){
@@ -425,6 +436,7 @@ function pastRowsHtml(){
       + '<div style="color:#777;font-size:13px">'
       + (name !== '練習' ? esc(name) + (place ? '・' : '') : '') + esc(place || '') + '</div>'
       + rideInfoHtml(e.date)
+      + videoLinksHtml(e.date)
       + (cleanDesc(e.description)
           ? '<details style="margin-top:2px"><summary style="cursor:pointer;font-size:13px;color:#2e7d32">Bandの詳細</summary>'
             + '<div style="font-size:13px;line-height:1.7;white-space:pre-wrap;color:#555;margin-top:4px">'
