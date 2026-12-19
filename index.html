@@ -1,4 +1,4 @@
-<!-- 成増サッカークラブ ポータル版 更新: 2026-12-19 15:25 アイコン・席数3列・日付バッジで見やすく -->
+<!-- 成増サッカークラブ ポータル版 更新: 2026-12-19 15:35 今後の予定に月の区切り -->
 <!DOCTYPE html>
 <!-- 配車調整アプリ画面 Cloudflare版 更新: 2026-12-19 版
      変更: シンプル表示／席出せます緑・乗せてほしいオレンジ／
@@ -375,7 +375,13 @@ function homeHtml(){
     if (rest.length){
       var shown = window.showAllSchedule ? rest : rest.slice(0, 3);
       h += '<div class="card"><h2>今後の予定</h2>';
+      var lastMonth = next.date.slice(0, 7);
       shown.forEach(function(it){
+        if (it.date.slice(0, 7) !== lastMonth){
+          lastMonth = it.date.slice(0, 7);
+          h += '<div style="color:#888;font-size:13px;font-weight:bold;padding:10px 0 2px">'
+            + Number(it.date.slice(0, 4)) + '年' + Number(it.date.slice(5, 7)) + '月</div>';
+        }
         var itCancelled = it.ev && it.ev.status === '中止';
         var type = it.name.indexOf('練習') >= 0 ? '練習' : '試合';
         var label = type; // Bandの基本練習は仮ではないので、種類（練習／試合）だけ表示
