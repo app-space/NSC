@@ -576,8 +576,10 @@ function videoHtml(){
       return '<a href="https://youtu.be/' + v[0] + '" target="_blank" rel="noopener" '
         + 'style="display:block;padding:6px 0;color:#2e7d32;text-decoration:none">▶ ' + esc(v[1]) + '</a>';
     }).join('');
+    var sub = vids[0][1].replace(/\s*\d+\s*(VS|vs|-|前半|後半).*$/, '').replace(/\s+\d+$/, '').trim();
     return '<details style="border-bottom:1px solid #eee;padding:8px 0">'
-      + '<summary style="cursor:pointer;font-weight:bold">' + fmtDate(d) + '（' + vids.length + '本）</summary>'
+      + '<summary style="cursor:pointer"><span style="font-weight:bold">' + fmtDate(d) + '（' + vids.length + '本）</span>'
+      + '<span style="display:block;font-size:13px;color:#777;margin-top:2px">' + esc(sub) + '</span></summary>'
       + '<div style="font-size:14px;margin-top:4px">' + links + '</div></details>';
   }).join('');
   return '<div class="card"><h2>日付から見る</h2>' + list + '</div>'
