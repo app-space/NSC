@@ -1,4 +1,4 @@
-<!-- 成増サッカークラブ ポータル版 更新: 2026-12-19 13:50 中止表示・取消まわり・翌日自動確定の説明 -->
+<!-- 成増サッカークラブ ポータル版 更新: 2026-12-19 13:58 予定統合（直近3件＋さらに表示）・1年生のみ・アーバンB・中止を大きく -->
 <!DOCTYPE html>
 <!-- 配車調整アプリ画面 Cloudflare版 更新: 2026-12-19 版
      変更: シンプル表示／席出せます緑・乗せてほしいオレンジ／
@@ -237,61 +237,124 @@ function loadWeather(date){
     })
     .catch(function(){ el.textContent = ''; });
 }
-function homeHtml(){
-  var today = new Date();
-  var todayStr = today.getFullYear() + '-'
-    + ('0' + (today.getMonth()+1)).slice(-2) + '-' + ('0' + today.getDate()).slice(-2);
+function isFirstGradeBand(e){
+  if (/1年|U7/i.test(e.title)) return true;
+  if (/U\d+|[2-6]年/i.test(e.title)) return false;
+  return true; // 学年表記なしの仮大会は載せる
+}
+function bandName(title){
+  var name = title.split('@')[0].trim();
+  name = name.replace(/^([\d,、・\s]*年)+/, '').trim(); // 学年の羅列を落とす
+  return name || '練習';
+}
+function bandPlaceLabel(title){
+  var parts = title.split('@');
+  if (parts.length < 2) return '';
+  var place = parts.slice(1).join('@');
+  place = place.replace(/✅?調整〆切.*$/, '')
+               .replace(/【[^】]*】/g, '')
+               .replace(/🅰️?/g, 'A').replace(/🅱️?/g, 'B')
+               .trim();
+  if (place === '赤小') place = '赤塚小学校';
+  return place;
+}
+function bandDeadline(title){
+  var m = title.match(/調整〆切[^0-9]*([0-9]{1,2}\/[0-9]{1,2}\.?(?:\([^)]*\))?)/);
+  return m ? '調整〆切 ' + m[1] : '';
+}
+function placeKey(place){
+  var keys = ['和光','アーバン','道満','秋ヶ瀬','高島平','惣右衛門','赤塚','赤小','光が丘','徳丸','荒川戸田橋'];
+  for (var i = 0; i < keys.length; i++)
+    if (String(place).indexOf(keys[i]) >= 0)
+      return (keys[i] === 'アーバン' || keys[i] === '赤小') ? (keys[i] === 'アーバン' ? '和光' : '赤塚') : keys[i];
+  return place;
+}
+function mergedSchedule(){
   var future = D.events.filter(function(ev){ return !eventPassed(ev); });
+  var items = future.map(function(ev){
+    return { date: ev.date, time: ev.meetTime || '', place: ev.place, name: '練習',
+             kind: '練習', deadline: '', ev: ev };
+  });
+  (D.bandEvents || []).filter(isFirstGradeBand).forEach(function(e){
+    var hit = null;
+    items.forEach(function(it){
+      if (!hit && it.date === e.date && placeKey(it.place) === placeKey(bandPlaceLabel(e.title) || e.location)) hit = it;
+    });
+    if (hit){
+      hit.kind = e.kind;
+      hit.name = bandName(e.title);
+      hit.deadline = bandDeadline(e.title);
+      var label = bandPlaceLabel(e.title);
+      if (label) hit.place = label;
+    } else {
+      items.push({ date: e.date, time: e.time || '', place: bandPlaceLabel(e.title),
+                   name: bandName(e.title), kind: e.kind, deadline: bandDeadline(e.title), ev: null });
+    }
+  });
+  items.sort(function(a, b){ return (a.date + a.time).localeCompare(b.date + b.time); });
+  return items;
+}
+function kindColor(kind){
+  return kind === '試合' ? '#ef6c00' : kind === '仮' ? '#999' : '#2e7d32';
+}
+function homeHtml(){
+  var items = mergedSchedule();
+  var next = items.length ? items[0] : null;
   var h = '';
   if (D.notices && D.notices.length){
     h += '<div class="card"><h2>お知らせ</h2>';
     D.notices.forEach(function(n){ h += '<div class="line">' + esc(n.text) + '</div>'; });
     h += '</div>';
   }
-  if (future.length){
-    var ev = future[0];
-    h += '<div class="card"><h2>次の練習</h2>'
-      + '<div style="font-size:19px;font-weight:bold">' + fmtDate(ev.date)
-      + (ev.status === '中止' ? ' <span style="color:#c62828">（中止）</span>' : '') + '</div>'
-      + '<div style="font-size:16px"><a href="https://www.google.com/maps/search/' + encodeURIComponent(ev.place) + '" target="_blank" rel="noopener" style="color:#2e7d32;text-decoration:none">' + esc(ev.place) + ' 📍</a></div>'
-      + '<div class="meta">'
-      + (ev.meetTime ? '集合 ' + esc(ev.meetTime) : '')
-      + (ev.practiceTime ? '・練習 ' + esc(ev.practiceTime) : '')
-      + '</div>'
-      + '<div class="meta" id="weather">天気を読み込み中…</div>'
-      + rideStatusHtml(ev)
-      + '</div>';
-    setTimeout(function(){ loadWeather(ev.date); }, 0);
-    if (future.length > 1){
+  if (next){
+    var ev = next.ev;
+    var cancelled = ev && ev.status === '中止';
+    h += '<div class="card"><h2>次の練習</h2>';
+    if (cancelled)
+      h += '<div style="font-size:34px;font-weight:bold;color:#c62828;line-height:1.2">中止</div>';
+    h += '<div style="font-size:19px;font-weight:bold' + (cancelled ? ';color:#999;text-decoration:line-through' : '') + '">'
+      + fmtDate(next.date) + (next.time ? ' ' + esc(next.time) + '集合' : '') + '</div>'
+      + (next.place ? '<div style="font-size:16px"><a href="https://www.google.com/maps/search/'
+          + encodeURIComponent(next.place.indexOf('アーバン') === 0 ? '和光スポーツアイランド' : next.place)
+          + '" target="_blank" rel="noopener" style="color:#2e7d32;text-decoration:none">'
+          + esc(next.place) + ' 📍</a></div>' : '')
+      + (next.name && next.name !== '練習' ? '<div class="meta">' + esc(next.name) + '</div>' : '')
+      + (next.deadline ? '<div class="meta">' + esc(next.deadline) + '</div>' : '');
+    if (!cancelled){
+      h += '<div class="meta" id="weather">天気を読み込み中…</div>';
+      if (ev) h += rideStatusHtml(ev);
+      setTimeout(function(){ loadWeather(next.date); }, 0);
+    }
+    h += '</div>';
+    var rest = items.slice(1);
+    if (rest.length){
+      var shown = window.showAllSchedule ? rest : rest.slice(0, 3);
       h += '<div class="card"><h2>今後の予定</h2>';
-      future.slice(1, 9).forEach(function(e){
-        h += '<div class="line">' + (e.kind ? '<span style="color:' + (e.kind==='試合' ? '#ef6c00' : e.kind==='仮' ? '#999' : '#2e7d32') + ';font-weight:bold">' + esc(e.kind) + '</span> ' : '') + fmtDate(e.date) + ' ' + esc(e.place)
-          + (e.meetTime ? '（集合 ' + esc(e.meetTime) + '）' : '')
-          + (e.status === '中止' ? ' <span style="color:#c62828;font-weight:bold">（中止）</span>' : '') + '</div>';
+      shown.forEach(function(it){
+        var itCancelled = it.ev && it.ev.status === '中止';
+        h += '<div class="line" style="border-bottom:1px solid #f0f0f0;padding:6px 0">'
+          + '<span style="color:' + kindColor(it.kind) + ';font-weight:bold">' + esc(it.kind) + '</span> '
+          + fmtDate(it.date) + (it.time ? ' ' + esc(it.time) : '')
+          + (it.ev && priceOf(it.ev.place) > 0 && !itCancelled ? ' 🚗' : '')
+          + (itCancelled ? ' <span style="color:#c62828;font-weight:bold">中止</span>' : '')
+          + (it.deadline ? ' <span style="color:#999;font-size:12px">' + esc(it.deadline) + '</span>' : '')
+          + '<br>' + esc(it.name)
+          + (it.place ? '<br><a href="https://www.google.com/maps/search/'
+              + encodeURIComponent(it.place.indexOf('アーバン') === 0 ? '和光スポーツアイランド' : it.place)
+              + '" target="_blank" rel="noopener" style="color:#2e7d32;text-decoration:none;font-size:13px">'
+              + esc(it.place) + ' 📍</a>' : '')
+          + '</div>';
       });
+      if (rest.length > 3)
+        h += '<div style="text-align:center;padding-top:8px"><a href="#" '
+          + 'onclick="window.showAllSchedule=!window.showAllSchedule;render();return false;" '
+          + 'style="color:#2e7d32;text-decoration:none;font-size:14px">'
+          + (window.showAllSchedule ? '閉じる' : 'さらに表示（あと' + (rest.length - 3) + '件）')
+          + '</a></div>';
       h += '</div>';
     }
   } else {
     h += '<div class="card"><h2>次の練習</h2><div class="meta">予定はまだ登録されていません</div></div>';
-  }
-  if (D.bandEvents && D.bandEvents.length){
-    h += '<div class="card"><h2>Bandの予定</h2>';
-    D.bandEvents.slice(0, 8).forEach(function(e){
-      var parts = e.title.split('@');
-      var name = parts[0].trim();
-      var place = parts.length > 1 ? parts.slice(1).join('@').trim() : '';
-      var deadline = '';
-      var m = place.match(/調整〆切[^0-9]*([0-9]{1,2}\/[0-9]{1,2}[^\s]*)/);
-      if (m){ deadline = '調整〆切 ' + m[1]; place = place.replace(/🅱️?✅?調整〆切.*$/, '').trim(); }
-      h += '<div class="line" style="border-bottom:1px solid #f0f0f0;padding:6px 0">'
-        + (e.kind ? '<span style="color:' + (e.kind==='試合' ? '#ef6c00' : e.kind==='仮' ? '#999' : '#2e7d32') + ';font-weight:bold">' + esc(e.kind) + '</span> ' : '')
-        + fmtDate(e.date) + (e.time ? ' ' + esc(e.time) : '')
-        + '<br>' + esc(name)
-        + (deadline ? ' <span style="color:#999;font-size:12px">' + esc(deadline) + '</span>' : '')
-        + (place ? '<br><a href="https://www.google.com/maps/search/' + encodeURIComponent(place) + '" target="_blank" rel="noopener" style="color:#2e7d32;text-decoration:none;font-size:13px">' + esc(place) + ' 📍</a>' : '')
-        + '</div>';
-    });
-    h += '</div>';
   }
   h += '<div class="card"><h2>リンク</h2>'
     + '<div class="line"><a href="https://www.band.us/band/102015755/post" target="_blank" rel="noopener" style="color:#2e7d32">Band（予定・連絡）</a></div>'
