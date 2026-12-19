@@ -247,6 +247,7 @@ function eventPassed(ev){
   return now > end;
 }
 
+function shortFam(name){ return String(name).replace(/（[^）]*）/g, ''); }
 function rideStatusHtml(ev){
   if (ev.status === '中止')
     return '<div class="line" style="color:#c62828;font-weight:bold">この練習は中止です</div>';
@@ -261,14 +262,14 @@ function rideStatusHtml(ev){
   var lines = offers.map(function(o){
     var riders = reqs.filter(function(r){ return assignOf[r.id] === o.id; });
     var used = riders.reduce(function(sum, r){ return sum + r.seats; }, 0);
-    return '<div class="driverline">' + ICON_CAR + ' ' + esc(o.family) + '（残り' + Math.max(0, o.seats - used) + '席）'
-      + (riders.length ? ' ← ' + riders.map(function(r){ return esc(r.family); }).join('、') : '')
+    return '<div class="driverline">' + ICON_CAR + ' ' + esc(shortFam(o.family)) + '（残り' + Math.max(0, o.seats - used) + '席）'
+      + (riders.length ? ' ← ' + riders.map(function(r){ return esc(shortFam(r.family)); }).join('、') : '')
       + '</div>';
   }).join('');
   var undecided = reqs.filter(function(r){ return !assignOf[r.id]; });
   if (undecided.length)
     lines += '<div class="line" style="color:#ef6c00">未決定：'
-      + undecided.map(function(r){ return esc(r.family); }).join('、') + '</div>';
+      + undecided.map(function(r){ return esc(shortFam(r.family)); }).join('、') + '</div>';
   var offerSeats = offers.reduce(function(sum, o){ return sum + o.seats; }, 0);
   var reqSeats = reqs.reduce(function(sum, r){ return sum + r.seats; }, 0);
   var assignedSeats = reqs.filter(function(r){ return assignOf[r.id]; })
@@ -391,7 +392,7 @@ function rideInfoHtml(date){
   var reqs = ev ? (D.entries || []).filter(function(x){ return x.eventId === ev.id && x.type === 'request'; }) : [];
   var lines = offers.map(function(o){
     var riders = reqs.filter(function(r){ return assignOf[r.id] === o.id; });
-    return esc(o.family) + (riders.length ? ' ← ' + riders.map(function(r){ return esc(r.family); }).join('、') : '');
+    return esc(shortFam(o.family)) + (riders.length ? ' ← ' + riders.map(function(r){ return esc(shortFam(r.family)); }).join('、') : '');
   });
   if (lines.length)
     return '<div style="color:#2e7d32;font-size:13px">' + ICON_CAR + ' ' + lines.join('　') + '</div>';
@@ -707,7 +708,7 @@ function recruitHtml(){
               ? '<button class="cancel" onclick="delEntry(' + o.id + ')">取消</button>' : '')
          + '</div>';
       riders.forEach(function(r){
-        h += '<div class="row rider"><span>└ ' + esc(r.family)
+        h += '<div class="row rider"><span>└ ' + esc(shortFam(r.family))
            + (r.detail ? ' ' + esc(r.detail) : r.seats + '人')
            + '（' + esc(r.leg) + '）</span>'
            + (ev.status==='調整中'
@@ -718,7 +719,7 @@ function recruitHtml(){
     });
     undecided.forEach(function(r){
       h += '<div class="row"><span><span style="color:#ef6c00;font-weight:bold">乗りたい</span> '
-         + esc(r.family)
+         + esc(shortFam(r.family))
          + (r.detail ? ' ' + esc(r.detail) : r.seats + '人')
          + '（' + esc(r.leg) + '）</span>'
          + (ev.status==='調整中' ? '<button class="cancel" onclick="delEntry(' + r.id + ')">取消</button>' : '') + '</div>';
@@ -731,7 +732,7 @@ function recruitHtml(){
         h += '<div class="rider" style="line-height:2">';
         avail.forEach(function(o){
           h += '<button class="small" onclick="doAssign(' + r.id + ',' + o.id + ')">'
-             + esc(o.family) + 'に割当</button> ';
+             + esc(shortFam(o.family)) + 'に割当</button> ';
         });
         h += '</div>';
       } else if (ev.status==='調整中' && offers.length){
