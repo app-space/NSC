@@ -115,10 +115,10 @@
 </style>
 </head>
 <body>
+<div id="pullInd" style="position:fixed;top:calc(env(safe-area-inset-top) + 56px);left:50%;transform:translateX(-50%);background:#14532d;color:#fff;font-size:12px;padding:5px 14px;border-radius:999px;opacity:0;transition:opacity .15s;pointer-events:none;z-index:99">引っ張って更新</div>
 <div class="wrap">
   <div class="head"><h1>Narimasu Soccer Club <span style="font-size:12px;color:#888">1年生</span></h1>
     <span style="display:flex;gap:8px">
-    <button class="help" onclick="hardReload()" aria-label="更新"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="vertical-align:-2px"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3v5h-5"/></svg></button>
     <button class="help" onclick="toggleAbout()" aria-label="このアプリについて">?</button></span></div>
   <div id="about"></div>
   <div class="tabs" id="subTabs" style="display:none">
@@ -212,6 +212,27 @@ function showTab(t){ tab = t;
 function hardReload(){
   location.href = location.pathname + '?v=' + Date.now();
 }
+// 下に引っ張って更新（ホーム画面アプリ用）
+var pullStartY = null, pullDist = 0;
+document.addEventListener('touchstart', function(e){
+  pullStartY = (window.scrollY <= 0) ? e.touches[0].clientY : null;
+  pullDist = 0;
+}, {passive:true});
+document.addEventListener('touchmove', function(e){
+  if (pullStartY === null) return;
+  pullDist = e.touches[0].clientY - pullStartY;
+  var ind = document.getElementById('pullInd');
+  if (ind && pullDist > 10){
+    ind.style.opacity = Math.min(1, pullDist / 80);
+    ind.textContent = pullDist > 80 ? '離すと更新' : '引っ張って更新';
+  }
+}, {passive:true});
+document.addEventListener('touchend', function(){
+  var ind = document.getElementById('pullInd');
+  if (ind) ind.style.opacity = 0;
+  if (pullStartY !== null && pullDist > 80) hardReload();
+  pullStartY = null; pullDist = 0;
+}, {passive:true});
 var hiddenAt = 0;
 document.addEventListener('visibilitychange', function(){
   if (document.hidden){ hiddenAt = Date.now(); return; }
