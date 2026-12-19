@@ -351,12 +351,14 @@ function bandDeadline(title){
 }
 function placeKey(place){
   var keys = ['和光','アーバン','道満','秋ヶ瀬','高島平','惣右衛門','赤塚','赤小','光が丘','徳丸','荒川戸田橋','舟渡'];
-  for (var i = 0; i < keys.length; i++)
-    if (String(place).indexOf(keys[i]) >= 0)
+  for (var i = 0; i < keys.length; i++){
+    if (String(place).indexOf(keys[i]) >= 0){
       if (keys[i] === 'アーバン') return '和光';
       if (keys[i] === '赤小') return '赤塚';
       if (keys[i] === '舟渡') return '荒川戸田橋';
       return keys[i];
+    }
+  }
   return place;
 }
 function bandKind(e){
