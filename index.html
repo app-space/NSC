@@ -1,4 +1,4 @@
-<!-- 成増サッカークラブ ポータル版 更新: 2026-12-19 16:20 残りの数字をグレーに -->
+<!-- 成増サッカークラブ ポータル版 更新: 2026-12-19 16:25 基本予定は全部グレーのラベルに -->
 <!DOCTYPE html>
 <!-- 配車調整アプリ画面 Cloudflare版 更新: 2026-12-19 版
      変更: シンプル表示／席出せます緑・乗せてほしいオレンジ／
@@ -335,6 +335,8 @@ function mergedSchedule(){
       if (!hit && it.date === e.date && placeKey(it.place) === placeKey(bandPlaceLabel(e.title) || e.location)) hit = it;
     });
     if (hit){
+      if (e.basic){ if (!hit.confirmed) hit.basicOnly = true; }
+      else { hit.confirmed = true; hit.basicOnly = false; }
       hit.kind = e.kind;
       if (!hit.practice && e.endTime) hit.practice = '〜' + e.endTime;
       hit.name = bandName(e.title);
