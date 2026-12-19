@@ -439,7 +439,7 @@ function homeHtml(){
     h += '<div class="card next">'
       + (cancelled ? '<div style="background:#c62828;color:#fff;text-align:center;'
           + 'font-size:20px;font-weight:bold;letter-spacing:.3em;padding:8px 0 8px .3em">中止</div>' : '')
-      + '<div class="next-top"><h2>次の' + (next.kind === '試合' ? '試合' : '練習') + '</h2>';
+      + '<div class="next-top"><h2>次の予定</h2>';
     h += '<div style="font-size:19px;font-weight:bold">'
       + fmtDate(next.date) + (next.time ? ' ' + esc(next.time) + '集合' : '') + '</div>'
       + (next.place ? '<div style="font-size:19px;font-weight:bold;margin-top:2px"><a href="https://www.google.com/maps/search/'
