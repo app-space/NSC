@@ -424,6 +424,10 @@ function pastRowsHtml(){
       + '<div style="color:#777;font-size:13px">'
       + (name !== '練習' ? esc(name) + (place ? '・' : '') : '') + esc(place || '') + '</div>'
       + rideInfoHtml(e.date)
+      + (cleanDesc(e.description)
+          ? '<details style="margin-top:2px"><summary style="cursor:pointer;font-size:13px;color:#2e7d32">Bandの詳細</summary>'
+            + '<div style="font-size:13px;line-height:1.7;white-space:pre-wrap;color:#555;margin-top:4px">'
+            + esc(cleanDesc(e.description)) + '</div></details>' : '')
       + '</div></div>';
   });
   return h;
