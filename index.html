@@ -1,4 +1,4 @@
-<!-- 成増サッカークラブ ポータル版 更新: 2026-12-19 16:40 ホームも日付バッジだけ・配車に年月区切り -->
+<!-- 成増サッカークラブ ポータル版 更新: 2026-12-19 16:55 過去の予定をホームと配車に表示 -->
 <!DOCTYPE html>
 <!-- 配車調整アプリ画面 Cloudflare版 更新: 2026-12-19 版
      変更: シンプル表示／席出せます緑・乗せてほしいオレンジ／
@@ -355,6 +355,39 @@ function mergedSchedule(){
 function kindColor(kind){
   return kind === '試合' ? '#ef6c00' : kind === '仮' ? '#999' : '#2e7d32';
 }
+function pastBandList(){
+  var seen = {}, out = [];
+  (D.pastBandEvents || []).filter(isFirstGradeBand).forEach(function(e){
+    var key = e.date + '|' + placeKey(bandPlaceLabel(e.title) || e.location);
+    if (seen[key] && !seen[key].basic) return;
+    if (seen[key]) out.splice(out.indexOf(seen[key]), 1);
+    seen[key] = e; out.push(e);
+  });
+  return out.sort(function(a, b){ return (b.date + b.time).localeCompare(a.date + a.time); });
+}
+function pastRowsHtml(){
+  var h = '', lastMonth = '';
+  pastBandList().forEach(function(e){
+    if (e.date.slice(0, 7) !== lastMonth){
+      lastMonth = e.date.slice(0, 7);
+      h += '<div style="color:#888;font-size:13px;font-weight:bold;padding:10px 0 2px">'
+        + Number(e.date.slice(0, 4)) + '年' + Number(e.date.slice(5, 7)) + '月</div>';
+    }
+    var dd = new Date(e.date + 'T00:00:00');
+    var type = e.kind === '試合' ? '試合' : '練習';
+    var name = bandName(e.title), place = bandPlaceLabel(e.title);
+    h += '<div class="schedrow" style="opacity:.75">'
+      + '<div class="datebadge"><div class="d">' + dd.getDate() + '</div>'
+      + '<div class="w">' + '日月火水木金土'[dd.getDay()] + '</div></div>'
+      + '<div style="flex:1;min-width:0"><div>'
+      + '<span class="kindpill" style="background:#eee;color:#888">' + type + '</span>'
+      + '<b>' + (e.time ? esc(e.time) + '集合' : '') + '</b></div>'
+      + '<div style="color:#777;font-size:13px">'
+      + (name !== '練習' ? esc(name) + (place ? '・' : '') : '') + esc(place || '') + '</div>'
+      + '</div></div>';
+  });
+  return h;
+}
 function homeHtml(){
   var items = mergedSchedule();
   var next = items.length ? items[0] : null;
@@ -435,6 +468,17 @@ function homeHtml(){
           + (window.showAllSchedule ? '閉じる' : 'さらに表示（あと' + (rest.length - 3) + '件）')
           + '</a></div>';
       h += '</div>';
+    }
+    var pastList = pastBandList();
+    if (pastList.length){
+      h += '<div class="card"><h2>過去の予定</h2>'
+        + '<div style="text-align:center;padding-top:4px"><a href="#" '
+        + 'onclick="window.showPastHome=!window.showPastHome;render();return false;" '
+        + 'style="color:#2e7d32;text-decoration:none;font-size:14px">'
+        + (window.showPastHome ? '閉じる' : '過去の予定（' + pastList.length + '件）を表示')
+        + '</a></div>'
+        + (window.showPastHome ? pastRowsHtml() : '')
+        + '</div>';
     }
   } else {
     h += '<div class="card"><h2>次の練習</h2><div class="meta">予定はまだ登録されていません</div></div>';
@@ -650,6 +694,8 @@ function recruitHtml(){
          + '<button class="plain" onclick="cancelEv(' + ev.id + ')">中止にする</button></div>';
     h += '</div>';
   });
+  if (window.showPast && pastBandList().length)
+    h += '<div class="card"><h2>過去の予定（Band）</h2>' + pastRowsHtml() + '</div>';
   if (!window.adminMode){
     h += '<div class="admin"><a href="#" onclick="adminOn();return false;">管理者</a></div>';
     return h;
