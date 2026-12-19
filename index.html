@@ -1,4 +1,4 @@
-<!-- 成増サッカークラブ ポータル版 更新: 2026-12-19 16:10 ホーム席数の大きさ戻し・場所を大きく -->
+<!-- 成増サッカークラブ ポータル版 更新: 2026-12-19 16:15 ボタンを乗りたい／運転できますに -->
 <!DOCTYPE html>
 <!-- 配車調整アプリ画面 Cloudflare版 更新: 2026-12-19 版
      変更: シンプル表示／席出せます緑・乗せてほしいオレンジ／
@@ -480,13 +480,13 @@ function aboutHtml(){
         + '「今後の予定」はBandの予定です。グレーの「練習」「試合」は基本予定で、まだ確定していません。'
         + '天気は目安ですので、直前にBand・LINEの連絡をご確認ください。')
     + sec('use','配車の使い方',
-        '1. 運転できる家庭が「DRIVE（運転できます）」を登録<br>'
-        + '2. 乗りたい家庭が「RIDE（乗りたい）」を登録（往復・往路のみ・復路のみが選べます）<br>'
+        '1. 運転できる家庭が「運転できます」を登録<br>'
+        + '2. 乗りたい家庭が「乗りたい」を登録（往復・往路のみ・復路のみが選べます）<br>'
         + '3. 未決定の家庭を、空きのある車に割り当てて確定<br>'
         + '登録した家庭名は次回から自動で選ばれます。')
     + sec('deadline','締切の目安',
-        '・RIDE（乗りたい）：練習日の3日前 21時まで<br>'
-        + '・DRIVE（運転できます）：練習日の2日前 21時まで<br>'
+        '・乗りたい：練習日の3日前 21時まで<br>'
+        + '・運転できます：練習日の2日前 21時まで<br>'
         + '・割り当て：前日21時までに、運転する家庭が行います<br>'
         + '締切を過ぎた場合は、LINEで個別にご相談ください。')
     + sec('fare','金額の決まり方',
@@ -625,9 +625,9 @@ function recruitHtml(){
     });
     if (ev.status !== '実施済み' && ev.status !== '中止' && priceOf(ev.place) > 0){
       h += '<div class="btns"><button class="orange" onclick="entryForm(' + ev.id + ',\'request\')">'
-         + '<span class="en">RIDE</span><span class="ja">乗りたい</span></button>'
+         + '<span class="en">乗りたい</span></button>'
          + '<button class="green" onclick="entryForm(' + ev.id + ',\'offer\')">'
-         + '<span class="en">DRIVE</span><span class="ja">運転できます</span></button></div>'
+         + '<span class="en">運転できます</span></button></div>'
          + '<div style="display:flex;gap:8px;font-size:12px;text-align:center;margin-top:4px">'
          + '<div style="flex:1">' + (deadlinePassed(ev.date, 3)
               ? '<span style="color:#bbb">' + deadlineOf(ev.date, 3) + 'まで（〆切済み）</span>'
@@ -742,7 +742,7 @@ function entryForm(eventId, type){
 function formHtml(eventId, type){
   var mine = myFamily();
   return '<div style="border-top:1px solid #eee;margin-top:12px;padding-top:10px">'
-    + '<div class="formhead"><h2>' + (type==='offer' ? 'DRIVE（運転できます）' : 'RIDE（乗りたい）') + '</h2>'
+    + '<div class="formhead"><h2>' + (type==='offer' ? '運転できます' : '乗りたい') + '</h2>'
     + '<button class="close" onclick="hideForm()">×</button></div>'
     + '<label>あなたの家庭</label><select id="fFamily">'
     + '<option value=""' + (mine ? '' : ' selected') + '>―― 選択してください ――</option>'
