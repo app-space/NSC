@@ -697,6 +697,19 @@ function aboutHtml(){
   return h;
 }
 
+function statusInfo(ev, offers, reqs, assignOf){
+  if (ev.status === '中止') return ['#c62828', '中止'];
+  if (!(priceOf(ev.place) > 0) || ev.status !== '調整中') return null;
+  var offerSeats = offers.reduce(function(a,o){return a+o.seats;},0);
+  var assigned = reqs.filter(function(r){return assignOf[r.id];}).reduce(function(a,r){return a+r.seats;},0);
+  var undecided = reqs.reduce(function(a,r){return a+r.seats;},0) - assigned;
+  if (!offers.length && !reqs.length) return ['#9e9e9e', 'まだ登録がありません'];
+  if (undecided > Math.max(0, offerSeats - assigned))
+    return ['#ef6c00', 'あと' + (undecided - Math.max(0, offerSeats - assigned)) + '席必要です'];
+  if (undecided > 0) return ['#ef6c00', '未決定の家庭があります'];
+  if (reqs.length) return ['#2e7d32', '✓ 全員乗れます'];
+  return ['#2e7d32', '席に空きがあります'];
+}
 function statusBandHtml(ev, offers, reqs, assignOf){
   var offerSeats = offers.reduce(function(sum, o){ return sum + o.seats; }, 0);
   var reqSeats = reqs.reduce(function(sum, r){ return sum + r.seats; }, 0);
@@ -720,7 +733,7 @@ function statusBandHtml(ev, offers, reqs, assignOf){
     band = '<div class="statusband ok">✓ 全員乗れます</div>';
   else
     band = '<div class="statusband ok">席に空きがあります</div>';
-  return band + seats;
+  return seats;
 }
 function bandDescHtml(date){
   var be = (D.bandEvents || []).filter(function(e){ return e.date === date && isFirstGradeBand(e); })[0];
@@ -759,16 +772,11 @@ function recruitHtml(){
     var pl = null;
     D.places.forEach(function(p){ if (p.name === ev.place) pl = p; });
     var dd = new Date(ev.date + 'T00:00:00');
-    var offerSeats2 = offers.reduce(function(a,o){return a+o.seats;},0);
-    var assigned2 = reqs.filter(function(r){return assignOf[r.id];}).reduce(function(a,r){return a+r.seats;},0);
-    var undecided2 = reqs.reduce(function(a,r){return a+r.seats;},0) - assigned2;
-    var tint = '';
-    if (ev.status === '中止') tint = 'background:#fdf1f1;';
-    else if (priceOf(ev.place) > 0 && ev.status === '調整中'){
-      if (undecided2 > 0) tint = 'background:#fff8f0;';
-      else if (reqs.length) tint = 'background:#f2f8f3;';
-    }
-    h += '<div class="card" style="' + tint + '"><div style="display:flex;gap:12px;align-items:center">'
+    var si = statusInfo(ev, offers, reqs, assignOf);
+    h += '<div class="card">'
+       + (si ? '<div style="background:' + si[0] + ';color:#fff;font-weight:bold;font-size:14px;'
+             + 'margin:-18px -18px 12px;padding:7px 18px;border-radius:18px 18px 0 0'
+             + (ev.status==='中止' ? ';letter-spacing:.3em' : '') + '">' + si[1] + '</div>' : '')<div style="display:flex;gap:12px;align-items:center">'
        + '<div class="datebadge"><div class="d">' + dd.getDate() + '</div>'
        + '<div class="w">' + '日月火水木金土'[dd.getDay()] + '</div></div>'
        + '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:bold">'
@@ -786,8 +794,7 @@ function recruitHtml(){
               + (pl.distance && pl.travel ? '・' : '') + esc(pl.travel) + '</div>' : '')
        + '</div></div>'
        + bandDescHtml(ev.date)
-       + (ev.status === '中止' ? '<div class="statusband cancel">この練習は中止です</div>'
-          : priceOf(ev.place) > 0 && ev.status === '調整中' ? statusBandHtml(ev, offers, reqs, assignOf) : '')
+       + (priceOf(ev.place) > 0 && ev.status === '調整中' ? statusBandHtml(ev, offers, reqs, assignOf) : '')
        + (ev.status!=='実施済み' && priceOf(ev.place) > 0
             ? '<div style="font-size:13px;margin-bottom:8px">'
               + (deadlinePassed(ev.date, 1)
