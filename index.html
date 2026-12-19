@@ -1,4 +1,4 @@
-<!-- 成増サッカークラブ ポータル版 更新: 2026-12-19 13:58 予定統合（直近3件＋さらに表示）・1年生のみ・アーバンB・中止を大きく -->
+<!-- 成増サッカークラブ ポータル版 更新: 2026-12-19 14:03 今後の予定を二行に（C改：位置の意味を固定・仮・練習／仮・試合） -->
 <!DOCTYPE html>
 <!-- 配車調整アプリ画面 Cloudflare版 更新: 2026-12-19 版
      変更: シンプル表示／席出せます緑・乗せてほしいオレンジ／
@@ -332,17 +332,26 @@ function homeHtml(){
       h += '<div class="card"><h2>今後の予定</h2>';
       shown.forEach(function(it){
         var itCancelled = it.ev && it.ev.status === '中止';
+        var type = it.name.indexOf('練習') >= 0 ? '練習' : '試合';
+        var label = it.kind === '仮' ? '仮・' + type : it.kind;
+        var placeLink = it.place
+          ? '<a href="https://www.google.com/maps/search/'
+            + encodeURIComponent(it.place.indexOf('アーバン') === 0 ? '和光スポーツアイランド' : it.place)
+            + '" target="_blank" rel="noopener" style="color:#2e7d32;text-decoration:none">'
+            + esc(it.place) + ' 📍</a>' : '';
+        var line2 = it.name !== '練習'
+          ? esc(it.name) + (placeLink ? '・' + placeLink : '')
+          : placeLink;
         h += '<div class="line" style="border-bottom:1px solid #f0f0f0;padding:6px 0">'
-          + '<span style="color:' + kindColor(it.kind) + ';font-weight:bold">' + esc(it.kind) + '</span> '
+          + '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">'
+          + '<span><span style="color:' + kindColor(it.kind) + ';font-weight:bold">' + esc(label) + '</span> '
           + fmtDate(it.date) + (it.time ? ' ' + esc(it.time) : '')
           + (it.ev && priceOf(it.ev.place) > 0 && !itCancelled ? ' 🚗' : '')
           + (itCancelled ? ' <span style="color:#c62828;font-weight:bold">中止</span>' : '')
-          + (it.deadline ? ' <span style="color:#999;font-size:12px">' + esc(it.deadline) + '</span>' : '')
-          + '<br>' + esc(it.name)
-          + (it.place ? '<br><a href="https://www.google.com/maps/search/'
-              + encodeURIComponent(it.place.indexOf('アーバン') === 0 ? '和光スポーツアイランド' : it.place)
-              + '" target="_blank" rel="noopener" style="color:#2e7d32;text-decoration:none;font-size:13px">'
-              + esc(it.place) + ' 📍</a>' : '')
+          + '</span>'
+          + (it.deadline ? '<span style="color:#999;font-size:12px;white-space:nowrap">' + esc(it.deadline) + '</span>' : '')
+          + '</div>'
+          + (line2 ? '<div>' + line2 + '</div>' : '')
           + '</div>';
       });
       if (rest.length > 3)
