@@ -50,9 +50,9 @@
                   border-radius: 999px; padding: 2px 10px; font-size: 12px; margin-bottom: 8px; }
   .next-top .meta { color: rgba(255,255,255,.85); }
   .next-top a { color: #fff !important; }
-  .next-ride { padding: 12px 16px 16px; }
+  .next-ride { padding: 12px 16px 16px; background: #eef7f0; }
   .next-ride h3 { margin: 0 0 6px; font-size: 14px; color: #14532d; }
-  .next-ride .plain { background: #1b7a43; color: #fff; border: none !important; }
+  .next-ride .plain { background: #fff; color: #14532d; border: 1.5px solid #1b7a43 !important; }
   .btns button .en { display: block; font-size: 19px; font-weight: bold; letter-spacing: .06em; }
   .btns button .ja { display: block; font-size: 12px; font-weight: normal; opacity: .92; }
   .seats { display: flex; text-align: center; margin: 4px 0 10px; }
@@ -279,7 +279,7 @@ function rideStatusHtml(ev){
     + '<div class="num" style="color:#555">' + Math.max(0, offerSeats - assignedSeats) + '席</div></div>'
     + '</div>'
     + lines
-    + '<div class="btns"><button class="plain" onclick="showTab(\'recruit\')">配車で調整する</button></div>';
+    + '<div class="btns"><button class="plain" onclick="showTab(\'recruit\')">配車を入力する</button></div>';
 }
 function loadWeather(date){
   var el = document.getElementById('weather');
