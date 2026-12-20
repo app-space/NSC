@@ -825,8 +825,12 @@ function recruitHtml(){
       var riders = reqs.filter(function(r){ return assignOf[r.id]===o.id; });
       var used = riders.reduce(function(sum, r){ return sum + r.seats; }, 0);
       var left = Math.max(0, o.seats - used);
+      var dots = '';
+      for (var i=0;i<o.seats;i++)
+        dots += '<span style="display:inline-block;width:11px;height:11px;border-radius:50%;margin-left:4px;vertical-align:-1px;'
+              + (i<used ? 'background:#333' : 'border:1.5px solid #bbb;background:#fff') + '"></span>';
       h += '<div class="driverline"><div class="row"><span>' + ICON_CAR + ' ' + esc(shortFam(o.family))
-         + '（空き' + left + '席・' + esc(o.leg) + '）</span>'
+         + '（空き' + left + '席・' + esc(o.leg) + '）' + dots + '</span>'
          + (ev.status==='調整中' && (!myFamily() || myFamily()===o.family)
               ? '<button class="cancel" onclick="delEntry(' + o.id + ')">取消</button>' : '')
          + '</div>';
