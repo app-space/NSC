@@ -832,6 +832,10 @@ function recruitHtml(){
       }
       h += '</div>';
     });
+    if (ev.status==='調整中' && undecided.length && offers.length)
+      h += '<button onclick="recommendAssign(' + ev.id + ')" style="width:100%;margin:8px 0;'
+         + 'background:#2e7d32;color:#fff;border:none;border-radius:10px;padding:10px;font-weight:bold;font-size:14px">'
+         + 'おすすめ割り当て</button>';
     undecided.forEach(function(r){
       var avail = offers.filter(function(o){
         var used = reqs.filter(function(x){ return assignOf[x.id]===o.id; })
@@ -1032,6 +1036,44 @@ function doAssign(reqId, offerId){
   D.assignments.push({ requestId: reqId, offerId: offerId });
   render();
   run().assign(reqId, offerId, myFamily());
+}
+
+function recommendAssign(evId){
+  var assignOf = {};
+  D.assignments.forEach(function(a){ assignOf[a.requestId] = a.offerId; });
+  var offers = D.entries.filter(function(e){ return e.eventId===evId && e.type==='offer'; });
+  var reqs = D.entries.filter(function(e){ return e.eventId===evId && e.type==='request'; });
+  var undecided = reqs.filter(function(r){ return !assignOf[r.id]; })
+                      .sort(function(a,b){ return b.seats - a.seats; });
+  var pair = {}, driveCount = {};
+  (D.records||[]).forEach(function(r){
+    pair[r.rider+'|'+r.driver] = (pair[r.rider+'|'+r.driver]||0) + 1;
+    driveCount[r.driver] = (driveCount[r.driver]||0) + 1;
+  });
+  var leftOf = {};
+  offers.forEach(function(o){
+    var used = reqs.filter(function(x){ return assignOf[x.id]===o.id; })
+                   .reduce(function(a,x){ return a+x.seats; },0);
+    leftOf[o.id] = o.seats - used;
+  });
+  var plan = [];
+  undecided.forEach(function(r){
+    var cands = offers.filter(function(o){ return leftOf[o.id] >= r.seats; });
+    if (!cands.length) return;
+    cands.sort(function(a,b){
+      var sa = (pair[r.family+'|'+a.family]||0)*10 - (driveCount[a.family]||0);
+      var sb = (pair[r.family+'|'+b.family]||0)*10 - (driveCount[b.family]||0);
+      return sb - sa;
+    });
+    leftOf[cands[0].id] -= r.seats;
+    plan.push([r.id, cands[0].id]);
+  });
+  if (!plan.length){ alert('割り当てできる車がありません'); return; }
+  plan.forEach(function(pr){
+    D.assignments.push({ requestId: pr[0], offerId: pr[1] });
+    run().assign(pr[0], pr[1], myFamily());
+  });
+  render();
 }
 function askPin(){
   var saved = '';
