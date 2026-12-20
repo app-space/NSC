@@ -1,0 +1,1062 @@
+<!-- 成増サッカークラブ ポータル版 更新: 2026-12-19 17:20 今日の分と配車情報も過去一覧に -->
+<!DOCTYPE html>
+<!-- 配車調整アプリ画面 Cloudflare版 更新: 2026-12-19 版
+     変更: シンプル表示／席出せます緑・乗せてほしいオレンジ／
+     家庭選択プレースホルダー／乗せてほしい人数入力／
+     練習日追加・実施済みは管理者モードのみ -->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="NSC 1年生">
+<meta name="theme-color" content="#f5f5f7">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<title>Narimasu Soccer Club 1年生</title>
+<style>
+  * { box-sizing: border-box; touch-action: manipulation; }
+  body { font-family: -apple-system, sans-serif; margin: 0; background: #f5f5f7; color: #222; }
+  .wrap { max-width: 480px; margin: 0 auto; padding: calc(14px + env(safe-area-inset-top)) 14px calc(84px + env(safe-area-inset-bottom)); }
+  .bottomnav { position: fixed; left: 50%; transform: translateX(-50%); bottom: 0;
+    width: 100%; max-width: 480px; display: flex; background: #fff;
+    border-top: 1px solid rgba(0,0,0,.08); z-index: 5; background: rgba(255,255,255,.85); backdrop-filter: blur(12px); }
+  .bottomnav button { flex: 1; padding: 8px 0 calc(10px + env(safe-area-inset-bottom)); border: none; background: none;
+    font-size: 11px; color: #888; cursor: pointer; }
+  .bottomnav button .ic { display: block; font-size: 20px; margin-bottom: 2px; }
+  .bottomnav button.on { color: #2e7d32; font-weight: bold; }
+  h1 { font-size: 26px; margin: 0; letter-spacing: -0.5px; font-weight: 700; }
+  .head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;
+          position: sticky; top: 0; z-index: 6; background: rgba(245,245,247,.9);
+          backdrop-filter: blur(12px); padding: 10px 0; }
+  .help { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid #2e7d32;
+          background: #fff; color: #2e7d32; font-size: 15px; font-weight: bold; cursor: pointer; }
+  .formhead { display: flex; justify-content: space-between; align-items: center; }
+  .close { border: none; background: none; font-size: 20px; color: #888; cursor: pointer; padding: 0 4px; }
+  .tabs { display: flex; border: none; border-radius: 12px; overflow: hidden; margin-bottom: 14px; background:#e8e8ed; padding:2px; }
+  .tabs button { flex: 1; padding: 8px; border: none; background: transparent; font-size: 14px; cursor: pointer; border-radius:10px; color:#555; }
+  .tabs button.on { background: #fff; color: #111; font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .card { background:#fff; border: none; border-radius: 18px; padding: 18px; margin-bottom: 12px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+  .card h2 { font-size: 15px; margin: 0 0 2px; }
+  .card.next { padding: 0; overflow: hidden; }
+  .next { position: relative; overflow: hidden; }
+  .stamp { position: absolute; right: 14px; top: 34px; transform: rotate(-10deg);
+    border: 4px solid #c62828; color: #c62828; background: rgba(255,255,255,.88);
+    font-size: 34px; font-weight: bold; letter-spacing: .12em; padding: 2px 14px 4px 18px;
+    border-radius: 10px; z-index: 2; }
+  .next-top { background: linear-gradient(135deg, #14532d, #1b7a43); color: #fff; padding: 16px; }
+  .next-top.match { background:
+      repeating-linear-gradient(115deg, rgba(255,255,255,.10) 0 26px, rgba(255,255,255,0) 26px 58px),
+      linear-gradient(135deg, #14532d, #1b7a43); }
+  .next-top h2 { display: inline-block; border: 1px solid rgba(255,255,255,.55);
+                  border-radius: 999px; padding: 2px 10px; font-size: 12px; margin-bottom: 8px; }
+  .next-top .meta { color: rgba(255,255,255,.85); }
+  .next-top a { color: #fff !important; }
+  .next-ride { padding: 12px 16px 16px; background: #eef7f0; }
+  .next-ride h3 { margin: 0 0 6px; font-size: 14px; color: #14532d; }
+  .next-ride .plain { background: #fff; color: #14532d; border: 1.5px solid #1b7a43 !important; }
+  .btns button .en { display: block; font-size: 19px; font-weight: bold; letter-spacing: .06em; }
+  .btns button .ja { display: block; font-size: 12px; font-weight: normal; opacity: .92; }
+  .seats { display: flex; text-align: center; margin: 4px 0 10px; }
+  .seats > div { flex: 1; }
+  .seats > div + div { border-left: 1px solid #e5e5e5; }
+  .seats .lab { font-size: 13px; color: #333; }
+  .seats .num { font-size: 26px; font-weight: bold; line-height: 1.15; }
+  .driverline { background: #f2f5f2; border-radius: 10px; padding: 8px 12px; margin: 6px 0; }
+  .schedrow { display: flex; gap: 12px; align-items: center;
+              border-bottom: 1px solid #f0f0f0; padding: 8px 0; }
+  .datebadge { background: #eef3ee; border-radius: 10px; width: 46px; flex: none;
+               text-align: center; padding: 5px 0 4px; }
+  .datebadge .d { font-size: 20px; font-weight: bold; line-height: 1.1; }
+  .datebadge .w { font-size: 11px; color: #2e7d32; }
+  .statusband { border-radius: 10px; padding: 8px 12px; font-weight: bold; font-size: 15px; line-height: 1.4; margin: 10px 0 4px; }
+  .statusband.ok { background: #e2f0e2; color: #1b7a43; }
+  .statusband.warn { background: #fdebd7; color: #e65100; }
+  .statusband.none { background: #f2f2f2; color: #888; }
+  .statusband.cancel { background: #f9dede; color: #c62828; }
+  .kindpill { display: inline-block; border-radius: 6px; padding: 0 7px;
+              font-size: 12px; font-weight: bold; margin-right: 6px; }
+  .meta { font-size: 12px; color: #888; margin-bottom: 8px; }
+  .line { font-size: 14px; line-height: 1.9; }
+  .about .line { line-height: 1.8; margin-bottom: 16px; }
+  .about .line:last-child { margin-bottom: 0; }
+  .about b { display: inline-block; margin-bottom: 4px; font-size: 15px; }
+  .warn { color: #b8860b; font-weight: bold; }
+  .btns { display: flex; gap: 8px; margin-top: 10px; }
+  .btns button { flex: 1; padding: 11px; border-radius: 8px; font-size: 15px;
+                 cursor: pointer; border: none; font-weight: bold; }
+  .green { background: #2e7d32; color: #fff; }
+  .orange { background: #ef6c00; color: #fff; }
+  .plain { background: #fff; color: #2e7d32; border: 1.5px solid #2e7d32 !important; }
+  .small { font-size: 12px; padding: 4px 10px; border-radius: 999px;
+           border: 1px solid #2e7d32; background: #fff; color: #2e7d32; cursor: pointer; }
+  .cancel { font-size: 12px; padding: 4px 10px; border-radius: 999px;
+            border: 1px solid #ccc; background: #fff; color: #888; cursor: pointer; }
+  select, input { font-size: 15px; padding: 10px; border-radius: 8px; border: 1px solid #ccc;
+                  width: 100%; margin: 4px 0 10px; background: #fff; }
+  label { font-size: 13px; color: #555; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  td, th { padding: 6px 4px; border-bottom: 1px solid #eee; text-align: left; }
+  .plus { color: #2e7d32; }
+  .minus { color: #c62828; }
+  .admin { text-align: center; margin: 4px 0 12px; }
+  .admin a { color: #bbb; font-size: 12px; text-decoration: none; }
+  #form { display: none; }
+  .row { display: flex; justify-content: space-between; align-items: center;
+         font-size: 14px; line-height: 1.9; }
+  .rider { padding-left: 22px; color: #444; }
+  #saving { display: none; position: fixed; inset: 0; z-index: 10;
+            background: rgba(255,255,255,.6); }
+  #saving div { position: absolute; left: 50%; top: 50%;
+            transform: translate(-50%,-50%);
+            background: #333; color: #fff; font-size: 14px;
+            padding: 12px 28px; border-radius: 999px; }
+</style>
+</head>
+<body>
+<div id="pullInd" style="position:fixed;top:calc(env(safe-area-inset-top) + 56px);left:50%;transform:translateX(-50%);background:#14532d;color:#fff;font-size:12px;padding:5px 14px;border-radius:999px;opacity:0;transition:opacity .15s;pointer-events:none;z-index:99">引っ張って更新</div>
+<div class="wrap">
+  <div class="head"><h1>Narimasu Soccer Club <span style="font-size:12px;color:#888">1年生</span></h1>
+    <span style="display:flex;gap:8px">
+    <button class="help" onclick="toggleAbout()" aria-label="このアプリについて">?</button></span></div>
+  <div id="about" style="display:none;position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top) + 16px) 12px 90px"></div>
+  <div class="tabs" id="subTabs" style="display:none">
+    <button id="tabRecruit" class="on" onclick="showTab('recruit')">募集</button>
+    <button id="tabSettle" onclick="showTab('settle')">精算</button>
+  </div>
+  <div id="form" class="card"></div>
+  <div id="main">読み込み中…</div>
+  <div id="saving"><div>保存中…</div></div>
+</div>
+<nav class="bottomnav">
+  <button id="tabHome" class="on" onclick="showTab('home')"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5L22 11h-2.5v9.5h-5v-6h-5v6h-5V11H2z"/></svg></span>ホーム</button>
+  <button id="tabRide" onclick="showTab('recruit')"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M4 17v-4.5c0-.8.5-1.5 1.2-1.8L6.6 6.9C6.9 5.9 7.8 5.2 8.9 5.2h6.2c1.1 0 2 .7 2.3 1.7l1.4 3.8c.7.3 1.2 1 1.2 1.8V17a1.8 1.8 0 0 1-1.8 1.8h-.9a1.8 1.8 0 0 1-1.8-1.8H8.5a1.8 1.8 0 0 1-1.8 1.8h-.9A1.8 1.8 0 0 1 4 17zm3.4-6.3h9.2l-1-2.9c-.1-.4-.5-.6-.9-.6H9.3c-.4 0-.8.2-.9.6l-1 2.9zM6.8 15.4a1.3 1.3 0 1 0 0-2.6 1.3 1.3 0 0 0 0 2.6zm10.4 0a1.3 1.3 0 1 0 0-2.6 1.3 1.3 0 0 0 0 2.6z"/></svg></span>配車</button>
+  <button id="tabVideo" onclick="showTab('video')"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M10 9.2v5.6L15 12z" fill="#fff"/></svg></span>動画</button>
+</nav>
+
+<script>
+// GitHub Pages版: データの読み書きはApps Scriptの窓口へ問い合わせる
+var API_URL = 'https://nsc-api.toshi1989.workers.dev';
+function apiCall(fn, args, onOk, onErr){
+  fetch(API_URL, {method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({fn:fn, args:args})})
+  .then(function(r){ return r.json(); })
+  .then(function(j){ if(j && j.error){ onErr(new Error(j.error)); } else { onOk(j); } })
+  .catch(function(e){ onErr(e); });
+}
+var google = { script: { get run(){
+  var ok=function(){}, err=function(e){ alert(e && e.message || e); };
+  var runner = {
+    withSuccessHandler:function(f){ ok=f; return runner; },
+    withFailureHandler:function(f){ err=f; return runner; }
+  };
+  ['getData','addEvent','addEntry','deleteEntry','assign','unassign','completeEvent','cancelEvent'].forEach(function(fn){
+    runner[fn]=function(){ apiCall(fn, Array.prototype.slice.call(arguments), ok, err); };
+  });
+  return runner;
+}}};
+</script>
+<script>
+var D = null, tab = 'home';
+var WD = ['日','月','火','水','木','金','土'];
+var ICON_CAR = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-2px"><path d="M4 17v-4.5c0-.8.5-1.5 1.2-1.8L6.6 6.9C6.9 5.9 7.8 5.2 8.9 5.2h6.2c1.1 0 2 .7 2.3 1.7l1.4 3.8c.7.3 1.2 1 1.2 1.8V17a1.8 1.8 0 0 1-1.8 1.8h-.9a1.8 1.8 0 0 1-1.8-1.8H8.5a1.8 1.8 0 0 1-1.8 1.8h-.9A1.8 1.8 0 0 1 4 17zm3.4-6.3h9.2l-1-2.9c-.1-.4-.5-.6-.9-.6H9.3c-.4 0-.8.2-.9.6l-1 2.9zM6.8 15.4a1.3 1.3 0 1 0 0-2.6 1.3 1.3 0 0 0 0 2.6zm10.4 0a1.3 1.3 0 1 0 0-2.6 1.3 1.3 0 0 0 0 2.6z"/></svg>';
+var ICON_PIN = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-1px"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>';
+var ICON_CLOCK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>';
+var ICON_CLOUD = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px"><path d="M7 18h10a4 4 0 0 0 .8-7.9A6 6 0 0 0 6.2 8.6 4.5 4.5 0 0 0 7 18z"/></svg>';
+var ICON_PEOPLE = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 19.5c.6-3.2 3.2-5 6.5-5s5.9 1.8 6.5 5z"/><circle cx="16.8" cy="9" r="2.6"/><path d="M16.2 14.6c2.7.2 4.7 1.9 5.3 4.9h-4.2c-.3-2-1-3.6-1.1-4.9z"/></svg>';
+var ICON_CAR_BIG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11a3 3 0 0 1 2 2.8V17a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-1H6v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3.2A3 3 0 0 1 5 11zm2.2 0h9.6l-1-3H8.2l-1 3zM7 15.2a1.3 1.3 0 1 0 0-2.6 1.3 1.3 0 0 0 0 2.6zm10 0a1.3 1.3 0 1 0 0-2.6 1.3 1.3 0 0 0 0 2.6z"/></svg>';
+
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function fmtDate(d){
+  var p = d.split('-');
+  if (p.length !== 3) return d;
+  var wd = WD[new Date(Number(p[0]), Number(p[1])-1, Number(p[2])).getDay()];
+  return Number(p[1]) + '/' + Number(p[2]) + '（' + wd + '）';
+}
+function deadlineOf(dateStr, daysBefore){
+  var p = dateStr.split('-');
+  var d = new Date(Number(p[0]), Number(p[1])-1, Number(p[2]) - daysBefore);
+  return (d.getMonth()+1) + '/' + d.getDate() + '（' + WD[d.getDay()] + '）';
+}
+function deadlinePassed(dateStr, daysBefore){
+  var p = dateStr.split('-');
+  var d = new Date(Number(p[0]), Number(p[1])-1, Number(p[2]) - daysBefore);
+  var today = new Date();
+  today = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  return today > d;
+}
+function deadlineHtml(dateStr, daysBefore, label, color){
+  if (deadlinePassed(dateStr, daysBefore))
+    return '<span style="color:#bbb">' + label + ' ' + deadlineOf(dateStr, daysBefore) + 'まで（〆切済み）</span>';
+  return '<span style="color:' + color + ';font-weight:bold">' + label + '</span> '
+       + deadlineOf(dateStr, daysBefore) + 'まで';
+}
+function priceOf(place){
+  var y = 0;
+  D.places.forEach(function(p){ if (p.name === place) y = p.yen; });
+  return y;
+}
+function myFamily(){
+  try { return localStorage.getItem('soccer_myFamily') || ''; } catch(e){ return ''; }
+}
+function showTab(t){ tab = t;
+  document.getElementById('tabHome').className = t==='home' ? 'on' : '';
+  document.getElementById('tabRide').className = (t==='recruit'||t==='settle') ? 'on' : '';
+  document.getElementById('tabVideo').className = t==='video' ? 'on' : '';
+  document.getElementById('subTabs').style.display = (t==='recruit'||t==='settle') ? 'flex' : 'none';
+  document.getElementById('tabRecruit').className = t==='recruit' ? 'on' : '';
+  document.getElementById('tabSettle').className = t==='settle' ? 'on' : '';
+  render();
+}
+function hardReload(){
+  location.href = location.pathname + '?v=' + Date.now();
+}
+// 下に引っ張って更新（ホーム画面アプリ用）
+var pullStartY = null, pullDist = 0;
+document.addEventListener('touchstart', function(e){
+  pullStartY = (window.scrollY <= 0) ? e.touches[0].clientY : null;
+  pullDist = 0;
+}, {passive:true});
+document.addEventListener('touchmove', function(e){
+  if (pullStartY === null) return;
+  pullDist = e.touches[0].clientY - pullStartY;
+  var ind = document.getElementById('pullInd');
+  if (ind && pullDist > 10){
+    ind.style.opacity = Math.min(1, pullDist / 80);
+    ind.textContent = pullDist > 80 ? '離すと更新' : '引っ張って更新';
+  }
+}, {passive:true});
+document.addEventListener('touchend', function(){
+  var ind = document.getElementById('pullInd');
+  if (ind) ind.style.opacity = 0;
+  if (pullStartY !== null && pullDist > 80) hardReload();
+  pullStartY = null; pullDist = 0;
+}, {passive:true});
+var hiddenAt = 0;
+document.addEventListener('visibilitychange', function(){
+  if (document.hidden){ hiddenAt = Date.now(); return; }
+  if (hiddenAt && Date.now() - hiddenAt > 5 * 60 * 1000 && !window.formEvent) load();
+});
+function load(){ google.script.run.withSuccessHandler(function(d){ D = d; render(); }).getData(); }
+var pending = 0;
+function saving(on){
+  pending += on ? 1 : -1;
+  if (pending < 0) pending = 0;
+  document.getElementById('saving').style.display = pending ? 'block' : 'none';
+}
+function after(d){ saving(false); D = d; render(); }
+function onError(e){ saving(false); alert(e.message || 'エラーが発生しました'); load(); }
+function run(){ saving(true);
+  return google.script.run.withSuccessHandler(after).withFailureHandler(onError); }
+function render(){
+  if (!D) return;
+  document.getElementById('main').innerHTML =
+    tab==='home' ? homeHtml() : tab==='recruit' ? recruitHtml() : tab==='settle' ? settleHtml() : videoHtml();
+  var aboutEl = document.getElementById('about');
+  aboutEl.innerHTML = window.showAbout ? aboutHtml() : '';
+  aboutEl.style.display = window.showAbout ? 'block' : 'none';
+  document.body.style.overflow = window.showAbout ? 'hidden' : '';
+}
+
+
+
+function eventPassed(ev){
+  var now = new Date();
+  var end = null;
+  if (ev.practiceTime){
+    var m = ev.practiceTime.match(/(\d{1,2}):(\d{2})\s*$/);
+    if (m) end = new Date(ev.date + 'T' + ('0'+m[1]).slice(-2) + ':' + m[2] + ':00');
+  }
+  if (!end) end = new Date(ev.date + 'T23:59:59');
+  return now > end;
+}
+
+var VIDEOS = {"2026-12-13": [["zVBxYQJhPJ4", "クリスマスTRM@徳丸小 1 VS 徳丸FC"], ["0I40YEQJ1cI", "クリスマスTRM@徳丸小 2 VS 桜川SC"], ["SCE7csBNdqE", "クリスマスTRM@徳丸小 3 VS徳丸FC"], ["y68uZBWinF0", "クリスマスTRM@徳丸小 4 VS桜川SC"]], "2026-12-06": [["AQv3aCIbHC8", "ジュニアカップ決勝リーグ1-前半 VS BLUE"], ["kHUdcoqWu00", "ジュニアカップ決勝リーグ1-後半 VS BLUE"], ["8ecWVaQmPqk", "ジュニアカップ決勝リーグ2-前半 VS レパードB"], ["JcnV07BI88E", "ジュニアカップ決勝リーグ2-後半 VS レパードB"], ["qDas0hbg90Y", "ジュニアカップ決勝リーグ3-前半 VS 九曜FC"], ["mXRHn-eia7Y", "ジュニアカップ決勝リーグ3-後半 VS 九曜FC"], ["7ZVFkymIG3o", "ジュニアカップ決勝リーグ4 表彰式"], ["1IDD4SBoXHQ", "ジュニアカップ決勝リーグ5 記念写真"], ["vSKeRbshuuA", "ジュニアカップ決勝リーグ6 締めの挨拶"]], "2026-11-22": [["66u86SPI5tA", "ジュニアカップ予選リーグ1-前半VS ときわ台北野"], ["6hVZ313P0K4", "ジュニアカップ予選リーグ1-後半VS ときわ台北野"], ["zQOZuzE26QQ", "ジュニアカップ予選リーグ2-前半 VS 高島平SC"], ["mZeN9UjIFQM", "ジュニアカップ予選リーグ2-後半 VS 高島平SC"], ["A4Sq8uDdevk", "ジュニアカップ予選リーグ3-前半 VS FCレパードA"], ["ujZ26QnGj8k", "ジュニアカップ予選リーグ3-後半 VS FCレパードA"]], "2026-11-01": [["LKMO9nhMRfw", "U7仲町杯 1 VS 和田ブル"], ["h2VFqyj9btU", "U7仲町杯 2 VS 大東"], ["OP3bUgDDnpY", "U7仲町杯 3-前半 VS 光和"], ["mlg12GQAipk", "U7仲町杯 3-後半 VS 光和"], ["wZILoqEFPXo", "U7仲町杯 4-前半 VS 仲町"], ["4R37FDs3tB0", "U7仲町杯 4-後半 VS 仲町"], ["cipNl7vJgyA", "U7仲町杯 4-PK VS 仲町"], ["GJ0xulKH0i4", "U7仲町杯 5-前半 VS 和田ブル"], ["6wpVjwqNmc0", "U7仲町杯 5-後半 VS 和田ブル"], ["hm1Vmj0dH3k", "U7仲町杯 6 表彰式"], ["jszbU7lawCw", "U7仲町杯 7 集合写真"]], "2026-10-18": [["a8KwktIjaMo", "TRM vs FRIENDLY-SC@西新井A-1"], ["rCFt_AQymyI", "TRM vs FRIENDLY-SC@西新井A-2"], ["bB_1dJtNKSo", "TRM vs FRIENDLY-SC@西新井A-3"], ["32BZeWUC8xQ", "TRM vs FRIENDLY-SC@西新井A-4"], ["Pq302x7wtKo", "TRM vs FRIENDLY-SC@西新井A-5"], ["-R12x2PmBuw", "TRM vs FRIENDLY-SC@西新井A-6"]], "2026-10-11": [["z5PfJ4vP5Hg", "TRM vs高島平SC@高島5小 1"], ["Gr13I0qQ_UQ", "TRM vs高島平SC@高島5小 2"], ["rgaTX7dK14I", "TRM vs高島平SC@高島5小 3"], ["UZZVDGy5nlg", "TRM vs高島平SC@高島5小 4"], ["idFyLxJGoFs", "TRM vs高島平SC@高島5小 5"], ["V3b7Eizda1Q", "TRM vs高島平SC@高島5小 6"], ["g8pDqcBfl2M", "TRM vs高島平SC@高島5小 7"]], "2026-09-27": [["oPEixp-adAU", "赤小1"], ["WNpLgxvHzHc", "赤小2"]], "2026-09-26": [["gIwwR8OHUdU", "vs城北ボレアス 1"], ["7D6PiWtABvs", "vs城北ボレアス 2"], ["BbC6JtsLfM8", "vs城北ボレアス 3"], ["0Qo1-8ur48E", "vs城北ボレアス 4"], ["d36gd1HPyRA", "vs城北ボレアス 5"], ["AZRCn-hQSAw", "vs城北ボレアス 6"], ["cw8ViqCZd8o", "vs城北ボレアス 7"], ["ghzNUddNpt4", "vs城北ボレアス 8"]], "2026-09-23": [["b4gZ3hb3RX0", "練習1"], ["deSa9hQb1aw", "練習2"]], "2026-09-22": [["pagkYhxSWg8", "練習1"], ["p3N37UEQqXk", "練習2"], ["qxlGRPnozCg", "練習3"], ["3Y1PFGcJvzo", "練習4"], ["BMlKn78ewRc", "練習5"]]};
+function shortFam(name){ return String(name).replace(/（[^）]*）/g, ''); }
+function rideStatusHtml(ev){
+  if (ev.status === '中止')
+    return '<div class="line" style="color:#c62828;font-weight:bold">この練習は中止です</div>';
+  var offers = D.entries.filter(function(e){ return e.eventId===ev.id && e.type==='offer'; });
+  var reqs = D.entries.filter(function(e){ return e.eventId===ev.id && e.type==='request'; });
+  if (!offers.length && !reqs.length)
+    return '<div class="meta">配車：まだ登録がありません</div>';
+  var assignOf = {};
+  D.assignments.forEach(function(a){ assignOf[a.requestId] = a.offerId; });
+  var offerById = {};
+  offers.forEach(function(o){ offerById[o.id] = o; });
+  var lines = offers.map(function(o){
+    var riders = reqs.filter(function(r){ return assignOf[r.id] === o.id; });
+    var used = riders.reduce(function(sum, r){ return sum + r.seats; }, 0);
+    return '<div class="driverline">' + ICON_CAR + ' ' + esc(shortFam(o.family)) + '（残り' + Math.max(0, o.seats - used) + '席）'
+      + (riders.length ? ' ← ' + riders.map(function(r){ return esc(shortFam(r.family)); }).join('、') : '')
+      + '</div>';
+  }).join('');
+  var undecided = reqs.filter(function(r){ return !assignOf[r.id]; });
+  if (undecided.length)
+    lines += '<div class="line" style="color:#ef6c00">未決定：'
+      + undecided.map(function(r){ return esc(shortFam(r.family)); }).join('、') + '</div>';
+  var offerSeats = offers.reduce(function(sum, o){ return sum + o.seats; }, 0);
+  var reqSeats = reqs.reduce(function(sum, r){ return sum + r.seats; }, 0);
+  var assignedSeats = reqs.filter(function(r){ return assignOf[r.id]; })
+                          .reduce(function(sum, r){ return sum + r.seats; }, 0);
+  return '<div class="seats">'
+    + '<div><div style="color:#ef6c00">' + ICON_PEOPLE + '</div><div class="lab">乗りたい</div>'
+    + '<div class="num" style="color:#ef6c00">' + reqSeats + '席</div></div>'
+    + '<div><div style="color:#2e7d32">' + ICON_CAR_BIG + '</div><div class="lab">運転できます</div>'
+    + '<div class="num" style="color:#2e7d32">' + offerSeats + '席</div></div>'
+    + '<div><div style="height:20px"></div><div class="lab">残り</div>'
+    + '<div class="num" style="color:#555">' + Math.max(0, offerSeats - assignedSeats) + '席</div></div>'
+    + '</div>'
+    + lines
+    + '<div class="btns"><button class="plain" onclick="showTab(\'recruit\')">配車を入力する</button></div>';
+}
+function loadWeather(date){
+  var el = document.getElementById('weather');
+  if (!el) return;
+  fetch('https://api.open-meteo.com/v1/forecast?latitude=35.78&longitude=139.64&daily=weather_code,temperature_2m_max,precipitation_probability_max&timezone=Asia%2FTokyo&start_date=' + date + '&end_date=' + date)
+    .then(function(r){ return r.json(); })
+    .then(function(j){
+      if (!j.daily || !j.daily.time.length){ el.textContent = ''; return; }
+      var code = j.daily.weather_code[0];
+      var label = code===0 ? '晴れ' : code<=3 ? 'くもり' : code<=48 ? '霧' : code<=67 ? '雨' : code<=77 ? '雪' : code<=82 ? '雨' : '雷雨';
+      el.textContent = label + '　最高' + Math.round(j.daily.temperature_2m_max[0]) + '℃'
+        + (j.daily.precipitation_probability_max[0] != null ? '　降水確率' + j.daily.precipitation_probability_max[0] + '%' : '');
+    })
+    .catch(function(){ el.textContent = ''; });
+}
+function isFirstGradeBand(e){
+  if (/周年|記念日|anniversary/i.test(e.title)) return false; // Bandの通知系イベントは予定ではない
+  if (/1年|U7/i.test(e.title)) return true;
+  if (/U\d+|[2-6]年/i.test(e.title)) return false;
+  return true; // 学年表記なしの仮大会は載せる
+}
+function bandName(title){
+  var name = title.split('@')[0].trim();
+  name = name.replace(/^([\d,、・\s]*年)+/, '').trim(); // 学年の羅列を落とす
+  return name || '練習';
+}
+function bandPlaceLabel(title){
+  var parts = title.split('@');
+  if (parts.length < 2) return '';
+  var place = parts.slice(1).join('@');
+  place = place.replace(/✅?調整〆切.*$/, '')
+               .replace(/【[^】]*】/g, '')
+               .replace(/🅰️?/g, 'A').replace(/🅱️?/g, 'B')
+               .trim();
+  if (place === '赤小') place = '赤塚小学校';
+  return place;
+}
+function bandDeadline(title){
+  var m = title.match(/調整〆切[^0-9]*([0-9]{1,2}\/[0-9]{1,2}\.?(?:\([^)]*\))?)/);
+  return m ? '調整〆切 ' + m[1] : '';
+}
+function placeKey(place){
+  var keys = ['和光','アーバン','道満','秋ヶ瀬','高島平','惣右衛門','赤塚','赤小','光が丘','徳丸','荒川戸田橋','舟渡'];
+  for (var i = 0; i < keys.length; i++){
+    if (String(place).indexOf(keys[i]) >= 0){
+      if (keys[i] === 'アーバン') return '和光';
+      if (keys[i] === '赤小') return '赤塚';
+      if (keys[i] === '舟渡') return '荒川戸田橋';
+      return keys[i];
+    }
+  }
+  return place;
+}
+function bandKind(e){
+  if (/大会|TRM|杯|リーグ/.test(e.title)) return '試合';
+  return e.kind;
+}
+function mergedSchedule(){
+  var future = D.events.filter(function(ev){ return !eventPassed(ev); });
+  var items = future.map(function(ev){
+    return { date: ev.date, time: ev.meetTime || '', practice: ev.practiceTime || '', place: ev.place, name: '練習',
+             kind: '練習', deadline: '', ev: ev };
+  });
+  (D.bandEvents || []).filter(isFirstGradeBand).forEach(function(e){
+    var hit = null;
+    items.forEach(function(it){
+      if (!hit && it.date === e.date && placeKey(it.place) === placeKey(bandPlaceLabel(e.title) || e.location)) hit = it;
+    });
+    if (hit){
+      if (e.basic){ if (!hit.confirmed) hit.basicOnly = true; }
+      else { hit.confirmed = true; hit.basicOnly = false; }
+      hit.kind = bandKind(e);
+      if (!hit.practice && e.endTime) hit.practice = '〜' + e.endTime;
+      hit.name = bandName(e.title);
+      hit.deadline = bandDeadline(e.title);
+      if (e.description) hit.description = e.description;
+      var label = bandPlaceLabel(e.title);
+      if (label) hit.place = label;
+    } else {
+      items.push({ date: e.date, time: e.time || '', practice: e.endTime ? '〜' + e.endTime : '', place: bandPlaceLabel(e.title),
+                   name: bandName(e.title), kind: bandKind(e), deadline: bandDeadline(e.title), ev: null, description: e.description || '',
+                   basicOnly: !!(e.basic || e.kind === '仮') });
+    }
+  });
+  items.sort(function(a, b){ return (a.date + a.time).localeCompare(b.date + b.time); });
+  return items;
+}
+function kindColor(kind){
+  return kind === '試合' ? '#ef6c00' : kind === '仮' ? '#999' : '#2e7d32';
+}
+function pastBandList(){
+  var seen = {}, out = [];
+  var todayStr = new Date().toLocaleDateString('sv-SE');
+  (D.pastBandEvents || []).filter(isFirstGradeBand).filter(function(e){
+    if (e.date !== todayStr) return true;
+    var now = new Date().toTimeString().slice(0, 5);
+    return e.endTime && e.endTime <= now;
+  }).forEach(function(e){
+    var key = e.date + '|' + placeKey(bandPlaceLabel(e.title) || e.location);
+    if (seen[key] && !seen[key].basic) return;
+    if (seen[key]) out.splice(out.indexOf(seen[key]), 1);
+    seen[key] = e; out.push(e);
+  });
+  return out.sort(function(a, b){ return (b.date + b.time).localeCompare(a.date + a.time); });
+}
+function rideInfoHtml(date){
+  var recs0 = (D.records || []).filter(function(r){ return r.date === date; });
+  if (recs0.length)
+    return '<div style="color:#2e7d32;font-size:13px">' + ICON_CAR + ' '
+      + recs0.map(function(r){ return esc(r.driver) + ' ← ' + esc(r.rider); }).join('、') + '</div>';
+  var ev = (D.events || []).filter(function(x){ return x.date === date; })[0];
+  var assignOf = {};
+  (D.assignments || []).forEach(function(a){ assignOf[a.requestId] = a.offerId; });
+  var offers = ev ? (D.entries || []).filter(function(x){ return x.eventId === ev.id && x.type === 'offer'; }) : [];
+  var reqs = ev ? (D.entries || []).filter(function(x){ return x.eventId === ev.id && x.type === 'request'; }) : [];
+  var lines = offers.map(function(o){
+    var riders = reqs.filter(function(r){ return assignOf[r.id] === o.id; });
+    return esc(shortFam(o.family)) + (riders.length ? ' ← ' + riders.map(function(r){ return esc(shortFam(r.family)); }).join('、') : '');
+  });
+  if (lines.length)
+    return '<div style="color:#2e7d32;font-size:13px">' + ICON_CAR + ' ' + lines.join('　') + '</div>';
+  var recs = (D.records || []).filter(function(r){ return r.date === date; });
+  return recs.length ? '<div style="color:#2e7d32;font-size:13px">' + ICON_CAR + ' '
+    + recs.map(function(r){ return esc(r.driver) + ' ← ' + esc(r.rider); }).join('、') + '</div>' : '';
+}
+function videoLinksHtml(date){
+  var vids = VIDEOS[date];
+  if (!vids || !vids.length) return '';
+  var links = vids.map(function(v){
+    return '<a href="https://youtu.be/' + v[0] + '" target="_blank" rel="noopener" '
+      + 'style="display:block;padding:6px 0;color:#2e7d32;text-decoration:none">▶ ' + esc(v[1]) + '</a>';
+  }).join('');
+  return '<details style="margin-top:2px"><summary style="cursor:pointer;font-size:13px;color:#2e7d32">'
+    + '動画（' + vids.length + '本）</summary><div style="font-size:13px;margin-top:2px">' + links + '</div></details>';
+}
+function pastRowsHtml(){
+  var h = '', lastMonth = '';
+  pastBandList().forEach(function(e){
+    if (e.date.slice(0, 7) !== lastMonth){
+      lastMonth = e.date.slice(0, 7);
+      h += '<div style="color:#888;font-size:13px;font-weight:bold;padding:10px 0 2px">'
+        + Number(e.date.slice(0, 4)) + '年' + Number(e.date.slice(5, 7)) + '月</div>';
+    }
+    var dd = new Date(e.date + 'T00:00:00');
+    var type = e.kind === '試合' ? '試合' : '練習';
+    var name = bandName(e.title), place = bandPlaceLabel(e.title);
+    h += '<div class="schedrow" style="opacity:.75">'
+      + '<div class="datebadge"><div class="d">' + dd.getDate() + '</div>'
+      + '<div class="w">' + '日月火水木金土'[dd.getDay()] + '</div></div>'
+      + '<div style="flex:1;min-width:0"><div>'
+      + '<span class="kindpill" style="background:' + (e.basic ? '#eee' : (type === '試合' ? '#fdebd7' : '#e2f0e2'))
+      + ';color:' + (e.basic ? '#999' : kindColor(type)) + '">' + type + '</span>'
+      + '<b>' + (e.time ? esc(e.time) + '集合' : '') + '</b>'
+      + ((D.events || []).some(function(x){ return x.date === e.date && x.status === '中止'; })
+          ? ' <span style="color:#c62828;font-weight:bold">中止</span>' : '')
+      + '</div>'
+      + '<div style="color:#777;font-size:13px">'
+      + (name !== '練習' ? esc(name) + (place ? '・' : '') : '') + esc(place || '') + '</div>'
+      + rideInfoHtml(e.date)
+      + videoLinksHtml(e.date)
+      + (cleanDesc(e.description)
+          ? '<details style="margin-top:2px"><summary style="cursor:pointer;font-size:13px;color:#2e7d32">Bandの詳細</summary>'
+            + '<div style="font-size:13px;line-height:1.7;white-space:pre-wrap;color:#555;margin-top:4px">'
+            + esc(cleanDesc(e.description)) + '</div></details>' : '')
+      + '</div></div>';
+  });
+  return h;
+}
+function cleanDesc(d){
+  return String(d || '').replace(/出席状況はBandで確認可能です。?/g, '')
+    .replace(/\(小山コーチ 登録\)/g, '').trim();
+}
+function homeHtml(){
+  var items = mergedSchedule();
+  var next = items.length ? items[0] : null;
+  var h = '';
+  if (D.notices && D.notices.length){
+    h += '<div class="card"><h2>お知らせ</h2>';
+    D.notices.forEach(function(n){ h += '<div class="line">' + esc(n.text) + '</div>'; });
+    h += '</div>';
+  }
+  if (next){
+    var ev = next.ev;
+    var cancelled = ev && ev.status === '中止';
+    h += '<div class="card next">'
+      + (cancelled ? '<div style="background:#c62828;color:#fff;text-align:center;'
+          + 'font-size:20px;font-weight:bold;letter-spacing:.3em;padding:8px 0 8px .3em">中止</div>' : '')
+      + '<div class="next-top' + ((next.kind === '試合' || location.search.indexOf('match') >= 0) ? ' match' : '') + '"><h2>次の予定</h2>';
+    h += '<div style="font-size:19px;font-weight:bold">'
+      + fmtDate(next.date) + (next.time ? ' ' + esc(next.time) + '集合' : '') + '</div>'
+      + (next.place ? '<div style="font-size:19px;font-weight:bold;margin-top:2px"><a href="https://www.google.com/maps/search/'
+          + encodeURIComponent(next.place.indexOf('アーバン') === 0 ? '和光スポーツアイランド' : next.place)
+          + '" target="_blank" rel="noopener" style="color:#2e7d32;text-decoration:none">'
+          + esc(next.place) + ' ' + ICON_PIN + '</a></div>' : '')
+      + (next.name && next.name !== '練習' ? '<div class="meta">' + esc(next.name) + '</div>' : '')
+      + '';
+    if (cancelled && next.practice){
+      h += '<div class="meta" style="border-top:1px solid rgba(255,255,255,.35);margin-top:8px;padding-top:8px;'
+        + '">'
+        + ICON_CLOCK + ' 練習 ' + esc(next.practice) + '</div>';
+    }
+    if (!cancelled){
+      h += '<div class="meta" style="border-top:1px solid rgba(255,255,255,.35);margin-top:8px;padding-top:8px">'
+        + (next.practice ? ICON_CLOCK + ' 練習 ' + esc(next.practice) + '　|　' : '')
+        + ICON_CLOUD + ' <span id="weather">天気を読み込み中…</span></div>';
+      setTimeout(function(){ loadWeather(next.date); }, 0);
+    }
+    if (next.description){
+      var desc = cleanDesc(next.description);
+      if (desc)
+        h += '<details style="margin-top:10px;border-top:1px solid rgba(255,255,255,.35);padding-top:8px">'
+          + '<summary style="cursor:pointer;font-size:14px">Bandの詳細</summary>'
+          + '<div style="font-size:14px;line-height:1.7;white-space:pre-wrap;margin-top:6px">'
+          + esc(desc) + '</div></details>';
+    }
+    h += '</div>';
+    if (!cancelled && ev)
+      h += '<div class="next-ride"><h3>配車</h3>' + rideStatusHtml(ev) + '</div>';
+    h += '</div>';
+    var rest = items.slice(1);
+    if (rest.length){
+      var shown = window.showAllSchedule ? rest : rest.slice(0, 3);
+      h += '<div class="card"><h2>今後の予定</h2>';
+      var lastMonth = next.date.slice(0, 7);
+      shown.forEach(function(it){
+        if (it.date.slice(0, 7) !== lastMonth){
+          lastMonth = it.date.slice(0, 7);
+          h += '<div style="color:#888;font-size:13px;font-weight:bold;padding:10px 0 2px">'
+            + Number(it.date.slice(0, 4)) + '年' + Number(it.date.slice(5, 7)) + '月</div>';
+        }
+        var itCancelled = it.ev && it.ev.status === '中止';
+        var type = it.name.indexOf('練習') >= 0 ? '練習' : '試合';
+        var label = type; // Bandの基本練習は仮ではないので、種類（練習／試合）だけ表示
+        var placeLink = it.place
+          ? '<a href="https://www.google.com/maps/search/'
+            + encodeURIComponent(it.place.indexOf('アーバン') === 0 ? '和光スポーツアイランド' : it.place)
+            + '" target="_blank" rel="noopener" style="color:#2e7d32;text-decoration:none">'
+            + esc(it.place) + ' ' + ICON_PIN + '</a>' : '';
+        var line2 = it.name !== '練習'
+          ? esc(it.name) + (placeLink ? '・' + placeLink : '')
+          : placeLink;
+        var dd = new Date(it.date + 'T00:00:00');
+        var pillBg = it.basicOnly ? '#eee' : (type === '試合' ? '#fdebd7' : '#e2f0e2');
+        var pillFg = it.basicOnly ? '#999' : kindColor(type);
+        h += '<div class="schedrow">'
+          + '<div class="datebadge"><div class="d">' + dd.getDate() + '</div>'
+          + '<div class="w">' + '日月火水木金土'[dd.getDay()] + '</div></div>'
+          + '<div style="flex:1;min-width:0">'
+          + '<div><span class="kindpill" style="background:' + pillBg + ';color:' + pillFg + '">' + esc(label) + '</span>'
+          + '<b>' + (it.time ? esc(it.time) + '集合' : '') + '</b>'
+          + (itCancelled ? ' <span style="color:#c62828;font-weight:bold">中止</span>' : '') + '</div>'
+          + '<div style="color:#777;font-size:13px">'
+          + (it.practice ? type + esc(it.practice) + (line2 ? '・' : '') : '') + line2 + '</div>'
+          + '</div>'
+          + (it.ev && priceOf(it.ev.place) > 0 && !itCancelled
+              ? '<span style="color:#2e7d32">' + ICON_CAR + '</span>' : '')
+          + '</div>'
+          + (cleanDesc(it.description)
+              ? '<details style="margin:4px 0 10px 52px"><summary style="cursor:pointer;'
+                + 'font-size:13px;color:#2e7d32">Bandの詳細</summary>'
+                + '<div style="font-size:13px;line-height:1.7;white-space:pre-wrap;color:#555;margin-top:4px">'
+                + esc(cleanDesc(it.description)) + '</div></details>' : '');
+      });
+      if (rest.length > 3)
+        h += '<div style="text-align:center;padding-top:8px"><a href="#" '
+          + 'onclick="window.showAllSchedule=!window.showAllSchedule;render();return false;" '
+          + 'style="color:#2e7d32;text-decoration:none;font-size:14px">'
+          + (window.showAllSchedule ? '閉じる' : 'さらに表示（あと' + (rest.length - 3) + '件）')
+          + '</a></div>';
+      h += '</div>';
+    }
+    var pastList = pastBandList();
+    if (pastList.length){
+      h += '<div class="card"><h2>これまでの練習・試合</h2>'
+        + '<div style="text-align:center;padding-top:4px"><a href="#" '
+        + 'onclick="window.showPastHome=!window.showPastHome;render();return false;" '
+        + 'style="color:#2e7d32;text-decoration:none;font-size:14px">'
+        + (window.showPastHome ? '閉じる' : '表示する（' + pastList.length + '件）')
+        + '</a></div>'
+        + (window.showPastHome ? pastRowsHtml() : '')
+        + '</div>';
+    }
+  } else {
+    h += '<div class="card"><h2>次の練習</h2><div class="meta">予定はまだ登録されていません</div></div>';
+  }
+  h += '<div class="card"><h2>リンク</h2>'
+    + '<div class="line"><a href="https://www.band.us/band/102015755/post" target="_blank" rel="noopener" style="color:#2e7d32">Band（予定・連絡）</a></div>'
+    + '<div class="line"><a href="https://www.nsc1977.com" target="_blank" rel="noopener" style="color:#2e7d32">成増サッカークラブ公式サイト</a></div>'
+    + '</div>';
+  return h;
+}
+function playVideo(id){
+  var f = document.getElementById('ytPlayer');
+  if (f) f.src = 'https://www.youtube.com/embed/' + id + '?autoplay=1&rel=0';
+  var el = document.getElementById('ytPlayerWrap');
+  if (el) el.scrollIntoView({behavior:'smooth', block:'center'});
+}
+function videoHtml(){
+  var dates = Object.keys(VIDEOS).sort().reverse();
+  var lastMonth = '';
+  var list = dates.map(function(d){
+    var month = d.slice(0,7);
+    var head = '';
+    if (month !== lastMonth){
+      lastMonth = month;
+      head = '<div style="font-size:13px;font-weight:bold;color:#888;margin:14px 0 2px">'
+        + d.slice(0,4) + '年' + Number(d.slice(5,7)) + '月</div>';
+    }
+    var vids = VIDEOS[d];
+    var links = vids.map(function(v){
+      return '<a href="#" onclick="playVideo(\'' + v[0] + '\');return false;" '
+        + 'style="display:block;padding:6px 0;color:#2e7d32;text-decoration:none">▶ ' + esc(v[1]) + '</a>';
+    }).join('');
+    var sub = vids[0][1].replace(/\s*\d+\s*(VS|vs|-|前半|後半).*$/, '').replace(/\s+\d+$/, '').trim();
+    return head + '<details style="border-bottom:1px solid #eee;padding:8px 0">'
+      + '<summary style="cursor:pointer"><span style="font-weight:bold">' + fmtDate(d) + '（' + vids.length + '本）</span>'
+      + '<span style="display:block;font-size:13px;color:#777;margin-top:2px">' + esc(sub) + '</span></summary>'
+      + '<div style="font-size:14px;margin-top:4px">' + links + '</div></details>';
+  }).join('');
+  return '<div id="ytPlayerWrap" style="position:relative;aspect-ratio:16/9;margin:0 0 12px;background:#000;border-radius:14px;overflow:hidden">'
+    + '<iframe id="ytPlayer" src="https://www.youtube.com/embed/' + VIDEOS[dates[0]][0][0] + '?rel=0" '
+    + 'style="position:absolute;inset:0;width:100%;height:100%;border:0" '
+    + 'allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>'
+    + '<div class="card"><h2>日付から見る</h2>' + list + '</div>'
+    + '<div class="card"><div class="btns"><a href="https://youtube.com/playlist?list=PLMwOKtjEBloM" target="_blank" rel="noopener" '
+    + 'style="flex:1;text-align:center;padding:10px;border:1px solid #2e7d32;border-radius:8px;color:#2e7d32;text-decoration:none;font-size:14px">YouTubeプレイリストで開く</a></div></div>';
+}
+function toggleAbout(){ window.showAbout = !window.showAbout; render(); }
+function aboutHtml(){
+  var fareRows = D.places.filter(function(p){ return p.yen > 0; }).map(function(p){
+    return '<tr><td>' + esc(p.name) + '</td><td>' + p.yen + '円</td><td>' + (p.yen/2) + '円</td></tr>';
+  }).join('');
+  var sec = function(id, title, body){
+    var open = window['about_' + id];
+    return '<div class="line" style="border-bottom:1px solid #eee;padding:6px 0">'
+      + '<a href="#" onclick="window.about_' + id + '=!window.about_' + id + ';render();return false;" '
+      + 'style="color:#111;text-decoration:none;font-weight:bold;display:block">' + title
+      + '<span style="float:right;color:#aaa">' + (open ? '−' : '＋') + '</span></a>'
+      + (open ? '<div style="margin-top:6px">' + body + '</div>' : '')
+      + '</div>';
+  };
+  var h = '<div class="card about"><div class="formhead"><h2>このサイトについて</h2>'
+        + '<button class="close" onclick="toggleAbout()">×</button></div>'
+    + '<div class="line">Narimasu Soccer Club 1年生の保護者向けページです。予定・配車・動画をまとめています。正式な連絡はBandとLINEです。</div>'
+    + sec('note','配車についてのお願い',
+        '配車はクラブの公式の仕組みではなく、保護者同士の任意の助け合いです。<br>'
+        + 'お金はガソリン代など実費の分担で、運転の対価ではありません。'
+        + 'このページを使わず、個別に調整しても構いません。')
+    + sec('home','ホームの見方',
+        '緑のカードが次の練習です。集合時刻・場所・天気・配車の状況がまとまっています。<br>'
+        + '「今後の予定」はBandの予定です。グレーの「練習」「試合」は基本予定で、まだ確定していません。'
+        + '天気は目安ですので、直前にBand・LINEの連絡をご確認ください。')
+    + sec('use','配車の使い方',
+        '1. 乗りたい家庭が「乗りたい」を登録（往復・往路のみ・復路のみが選べます）<br>'
+        + '2. 運転できる家庭が「運転できます」を登録<br>'
+        + '3. 未決定の家庭を、空きのある車に割り当てて確定<br>'
+        + '登録した家庭名は次回から自動で選ばれます。')
+    + sec('deadline','締切の目安',
+        '・乗りたい：練習日の3日前 21時まで<br>'
+        + '・運転できます：練習日の2日前 21時まで<br>'
+        + '・割り当て：乗りたいの登録がそろったタイミングで、遅くとも前日までに運転する家庭が行います<br>'
+        + '締切を過ぎた場合は、LINEで個別にご相談ください。')
+    + sec('fare','金額の決まり方',
+        'ガソリン代の実費を目安に場所ごとに決めています（燃費10km/L、180円/L）。'
+        + '<table><tr><th>場所</th><th>往復</th><th>片道</th></tr>' + fareRows + '</table>'
+        + '金額は家庭単位で、人数によらず同額です。近い場所は配車なしです。')
+    + sec('settle','精算',
+        '月ごとに差引を計算し、「誰が誰にいくら払うか」の目安を表示します。家庭同士で直接精算してください。<br>'
+        + '「ガソリン代は不要」という声もありました。精算は任意ですので、受け取らない選択もできます。')
+    + sec('parking','駐車場代・高速代',
+        '乗り合いの駐車場代と練習試合の高速代はクラブが負担します。領収書をもらっておいてください。')
+    + sec('manner','乗車時のマナー',
+        '・きちんと前を向いて座る<br>・シートベルトを必ず着用する<br>'
+        + '・車内でのお菓子は控える<br>・シートを汚さないよう気をつける<br>'
+        + '・乗せてもらったら、きちんとお礼を言う')
+    + sec('cancel','中止・取消',
+        '練習自体が中止のときは、LINEの連絡が正式です。このページにも「中止」と表示され、精算記録は作られません。<br>'
+        + '乗る／出すのをやめる家庭は、自分の登録の「取消」を押してください。割り当て済みの場合は割り当ても解除されます。締切を過ぎていたら、LINEでも相手に一言お願いします。<br>'
+        + '実施済みへの確定と精算記録の作成は、練習が終わったあと自動で行われます。')
+    + sec('video','動画について',
+        '試合や練習の動画をまとめています。限定公開ですので、リンクを外部に共有しないでください。')
+    + '</div>';
+  return h;
+}
+
+function statusInfo(ev, offers, reqs, assignOf){
+  if (ev.status === '中止') return ['#c62828', '中止'];
+  if (!(priceOf(ev.place) > 0) || ev.status !== '調整中') return null;
+  var offerSeats = offers.reduce(function(a,o){return a+o.seats;},0);
+  var assigned = reqs.filter(function(r){return assignOf[r.id];}).reduce(function(a,r){return a+r.seats;},0);
+  var undecided = reqs.reduce(function(a,r){return a+r.seats;},0) - assigned;
+  if (!offers.length && !reqs.length) return ['#9e9e9e', 'まだ登録がありません'];
+  if (undecided > Math.max(0, offerSeats - assigned))
+    return ['#ef6c00', 'あと' + (undecided - Math.max(0, offerSeats - assigned)) + '席必要です'];
+  if (undecided > 0) return ['#ef6c00', '未決定の家庭があります'];
+  if (reqs.length) return ['#2e7d32', '✓ 全員乗れます'];
+  return ['#2e7d32', '席に空きがあります'];
+}
+function statusBandHtml(ev, offers, reqs, assignOf){
+  var offerSeats = offers.reduce(function(sum, o){ return sum + o.seats; }, 0);
+  var reqSeats = reqs.reduce(function(sum, r){ return sum + r.seats; }, 0);
+  var assigned = reqs.filter(function(r){ return assignOf[r.id]; })
+                     .reduce(function(sum, r){ return sum + r.seats; }, 0);
+  var undecidedSeats = reqSeats - assigned;
+  var band, seats = '<div class="seats">'
+    + '<div><div style="color:#ef6c00">' + ICON_PEOPLE + '</div><div class="lab">乗りたい</div>'
+    + '<div class="num" style="color:#ef6c00">' + reqSeats + '席</div></div>'
+    + '<div><div style="color:#2e7d32">' + ICON_CAR_BIG + '</div><div class="lab">運転できます</div>'
+    + '<div class="num" style="color:#2e7d32">' + offerSeats + '席</div></div>'
+    + '<div><div style="height:20px"></div><div class="lab">残り</div>'
+    + '<div class="num" style="color:#555">' + Math.max(0, offerSeats - assigned) + '席</div></div>' + '</div>';
+  if (!offers.length && !reqs.length)
+    band = '<div class="statusband none">まだ登録がありません</div>';
+  else if (undecidedSeats > Math.max(0, offerSeats - assigned))
+    band = '<div class="statusband warn">あと' + (undecidedSeats - Math.max(0, offerSeats - assigned)) + '席必要です</div>';
+  else if (undecidedSeats > 0)
+    band = '<div class="statusband warn">未決定の家庭があります</div>';
+  else if (reqs.length)
+    band = '<div class="statusband ok">✓ 全員乗れます</div>';
+  else
+    band = '<div class="statusband ok">席に空きがあります</div>';
+  return seats;
+}
+function bandDescHtml(date){
+  var be = (D.bandEvents || []).filter(function(e){ return e.date === date && isFirstGradeBand(e); })[0];
+  var desc = be ? cleanDesc(be.description) : '';
+  if (!desc) return '';
+  return '<details style="margin:2px 0 8px"><summary style="cursor:pointer;font-size:13px;color:#2e7d32">Bandの詳細</summary>'
+    + '<div style="font-size:13px;line-height:1.7;white-space:pre-wrap;color:#555;margin-top:4px">'
+    + esc(desc) + '</div></details>';
+}
+function recruitHtml(){
+  var h = '';
+  var today = new Date();
+  var todayStr = today.getFullYear() + '-'
+    + ('0' + (today.getMonth()+1)).slice(-2) + '-' + ('0' + today.getDate()).slice(-2);
+  var past = D.events.filter(function(ev){ return eventPassed(ev); });
+  var future = D.events.filter(function(ev){ return !eventPassed(ev); });
+  if (past.length)
+    h += '<div class="admin"><a href="#" onclick="window.showPast=!window.showPast;render();return false;">'
+       + (window.showPast ? '閉じる' : 'これまでの練習・試合を表示する')
+       + '</a></div>';
+  if (window.showPast && pastBandList().length)
+    h += '<div class="card"><h2>これまでの練習・試合</h2>' + pastRowsHtml() + '</div>';
+  var events = future;
+  var assignOf = {};
+  D.assignments.forEach(function(a){ assignOf[a.requestId] = a.offerId; });
+  var lastMonth = '';
+  events.forEach(function(ev){
+    if (ev.date.slice(0, 7) !== lastMonth){
+      lastMonth = ev.date.slice(0, 7);
+      h += '<div style="color:#888;font-size:13px;font-weight:bold;padding:4px 2px 8px">'
+        + Number(ev.date.slice(0, 4)) + '年' + Number(ev.date.slice(5, 7)) + '月</div>';
+    }
+    var offers = D.entries.filter(function(e){ return e.eventId===ev.id && e.type==='offer'; });
+    var reqs = D.entries.filter(function(e){ return e.eventId===ev.id && e.type==='request'; });
+    var undecided = reqs.filter(function(r){ return !assignOf[r.id]; });
+    var pl = null;
+    D.places.forEach(function(p){ if (p.name === ev.place) pl = p; });
+    var dd = new Date(ev.date + 'T00:00:00');
+    var si = statusInfo(ev, offers, reqs, assignOf);
+    h += '<div class="card">'
+       + (si ? '<div style="background:' + si[0] + ';color:#fff;font-weight:bold;font-size:14px;'
+             + 'margin:-18px -18px 12px;padding:7px 18px;border-radius:18px 18px 0 0'
+             + (ev.status==='中止' ? ';letter-spacing:.3em' : '') + '">' + si[1] + '</div>' : '') + '<div style="display:flex;gap:12px;align-items:center">'
+       + '<div class="datebadge"><div class="d">' + dd.getDate() + '</div>'
+       + '<div class="w">' + '日月火水木金土'[dd.getDay()] + '</div></div>'
+       + '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:bold">'
+       + esc(ev.place)
+       + (ev.status==='実施済み' ? '（実施済み）' : '')
+       + '</div><div class="meta">'
+       + (ev.meetTime ? '集合 ' + esc(ev.meetTime) : '')
+       + (ev.meetTime && ev.practiceTime ? '　' : '')
+       + (ev.practiceTime ? '練習 ' + esc(ev.practiceTime) : '')
+       + ((ev.meetTime || ev.practiceTime) ? '　' : '')
+       + (priceOf(ev.place) > 0 ? '往復' + priceOf(ev.place) + '円' : '近いため配車は無しです')
+       + '</div>'
+       + (pl && (pl.distance || pl.travel)
+            ? '<div class="meta">赤塚小から' + esc(pl.distance)
+              + (pl.distance && pl.travel ? '・' : '') + esc(pl.travel) + '</div>' : '')
+       + '</div></div>'
+       + bandDescHtml(ev.date)
+       + (priceOf(ev.place) > 0 && ev.status === '調整中' ? statusBandHtml(ev, offers, reqs, assignOf) : '')
+       + (ev.status!=='実施済み' && priceOf(ev.place) > 0
+            ? '<div style="font-size:13px;margin-bottom:8px">'
+              + (deadlinePassed(ev.date, 1)
+                  ? '<span style="color:#bbb">割り当て締切：' + deadlineOf(ev.date, 1) + '（済み）</span>'
+                  : '割り当て締切：' + deadlineOf(ev.date, 1))
+              + '</div>' : '');
+    offers.forEach(function(o){
+      var riders = reqs.filter(function(r){ return assignOf[r.id]===o.id; });
+      var used = riders.reduce(function(sum, r){ return sum + r.seats; }, 0);
+      var left = Math.max(0, o.seats - used);
+      h += '<div class="driverline"><div class="row"><span>' + ICON_CAR + ' ' + esc(shortFam(o.family))
+         + '（残り' + left + '席・' + esc(o.leg) + '）</span>'
+         + (ev.status==='調整中'
+              ? '<button class="cancel" onclick="delEntry(' + o.id + ')">取消</button>' : '')
+         + '</div>';
+      riders.forEach(function(r){
+        h += '<div class="row rider"><span>└ ' + esc(shortFam(r.family))
+           + (r.detail ? ' ' + esc(r.detail) : r.seats + '人')
+           + '（' + esc(r.leg) + '）</span>'
+           + (ev.status==='調整中'
+                ? '<button class="cancel" onclick="delEntry(' + r.id + ')">取消</button>' : '')
+           + '</div>';
+      });
+      h += '</div>';
+    });
+    undecided.forEach(function(r){
+      h += '<div class="row"><span><span style="color:#ef6c00;font-weight:bold">乗りたい</span> '
+         + esc(shortFam(r.family))
+         + (r.detail ? ' ' + esc(r.detail) : r.seats + '人')
+         + '（' + esc(r.leg) + '）</span>'
+         + (ev.status==='調整中' ? '<button class="cancel" onclick="delEntry(' + r.id + ')">取消</button>' : '') + '</div>';
+      var avail = offers.filter(function(o){
+        var used = reqs.filter(function(x){ return assignOf[x.id]===o.id; })
+                       .reduce(function(sum, x){ return sum + x.seats; }, 0);
+        return o.seats - used >= r.seats;
+      });
+      if (ev.status==='調整中' && avail.length){
+        h += '<div class="rider" style="line-height:2">';
+        avail.forEach(function(o){
+          h += '<button class="small" onclick="doAssign(' + r.id + ',' + o.id + ')">'
+             + esc(shortFam(o.family)) + 'に割当</button> ';
+        });
+        h += '</div>';
+      } else if (ev.status==='調整中' && offers.length){
+        h += '<div class="rider meta">空きのある車がありません</div>';
+      }
+    });
+    if (ev.status !== '実施済み' && ev.status !== '中止' && priceOf(ev.place) > 0){
+      h += '<div class="btns"><button class="orange" onclick="entryForm(' + ev.id + ',\'request\')">'
+         + '<span class="en">乗りたい</span></button>'
+         + '<button class="green" onclick="entryForm(' + ev.id + ',\'offer\')">'
+         + '<span class="en">運転できます</span></button></div>'
+         + '<div style="display:flex;gap:8px;font-size:12px;text-align:center;margin-top:4px">'
+         + '<div style="flex:1">' + (deadlinePassed(ev.date, 3)
+              ? '<span style="color:#bbb">' + deadlineOf(ev.date, 3) + 'まで（〆切済み）</span>'
+              : deadlineOf(ev.date, 3) + 'まで') + '</div>'
+         + '<div style="flex:1">' + (deadlinePassed(ev.date, 2)
+              ? '<span style="color:#bbb">' + deadlineOf(ev.date, 2) + 'まで（〆切済み）</span>'
+              : deadlineOf(ev.date, 2) + 'まで') + '</div></div>';
+      if (window.formEvent === ev.id) h += formHtml(ev.id, window.formType);
+    }
+    if (window.adminMode && ev.status === '調整中')
+      h += '<div class="btns"><button class="plain" onclick="completeEv(' + ev.id + ')">実施済みにする</button>'
+         + '<button class="plain" onclick="cancelEv(' + ev.id + ')">中止にする</button></div>';
+    h += '</div>';
+  });
+  if (!window.adminMode){
+    h += '<div class="admin"><a href="#" onclick="adminOn();return false;">管理者</a></div>';
+    return h;
+  }
+  h += '<div class="card"><h2>練習日を追加</h2>'
+     + '<label>日付</label><input type="date" id="evDate">'
+     + '<label>場所</label><select id="evPlace">'
+     + D.places.map(function(p){ return '<option>' + esc(p.name) + '</option>'; }).join('') + '</select>'
+     + '<label>集合時刻（例 7:50）</label><input type="text" id="evTime">'
+     + '<label>練習時間（例 10:00〜12:00）</label><input type="text" id="evPractice">'
+     + '<label>調整〆切（任意）</label><input type="date" id="evDeadline">'
+     + '<div class="btns"><button class="green" onclick="addEv()">追加</button></div></div>';
+  return h;
+}
+
+function settleHtml(){
+  var months = {};
+  D.records.forEach(function(r){ months[r.date.slice(0,7)] = true; });
+  var ms = Object.keys(months).sort().reverse();
+  if (!ms.length) return '<div class="card">まだ記録がありません。</div>';
+  var sel = window.settleMonth && ms.indexOf(window.settleMonth) >= 0 ? window.settleMonth : ms[0];
+  var h = '<select onchange="window.settleMonth=this.value;render()">'
+    + ms.map(function(m){
+        return '<option value="' + m + '"' + (m===sel ? ' selected' : '') + '>'
+             + m.replace('-', '年') + '月</option>'; }).join('')
+    + '</select>';
+  [sel].forEach(function(m){
+    var bal = {};
+    D.families.forEach(function(f){ bal[f] = 0; });
+    D.records.filter(function(r){ return r.date.slice(0,7)===m; }).forEach(function(r){
+      bal[r.driver] = (bal[r.driver]||0) + r.amount;
+      bal[r.rider] = (bal[r.rider]||0) - r.amount;
+    });
+    var names = Object.keys(bal).filter(function(f){ return bal[f]!==0; })
+      .sort(function(a,b){ return bal[b]-bal[a]; });
+    var debtors = names.filter(function(f){ return bal[f]<0; })
+      .map(function(f){ return { name:f, amt:-bal[f] }; });
+    var creditors = names.filter(function(f){ return bal[f]>0; })
+      .map(function(f){ return { name:f, amt:bal[f] }; });
+    var pays = [], i = 0, j = 0;
+    while (i < debtors.length && j < creditors.length){
+      var x = Math.min(debtors[i].amt, creditors[j].amt);
+      pays.push(debtors[i].name + ' → ' + creditors[j].name + ' ' + x.toLocaleString() + '円');
+      debtors[i].amt -= x; creditors[j].amt -= x;
+      if (!debtors[i].amt) i++;
+      if (!creditors[j].amt) j++;
+    }
+    var label = m.replace('-', '年') + '月';
+    h += '<div class="card"><h2>' + label + '</h2><table>';
+    names.forEach(function(f){
+      h += '<tr><td>' + esc(f) + '</td><td class="' + (bal[f]>0?'plus':'minus') + '">'
+         + (bal[f]>0 ? 'もらう ' : 'わたす ') + Math.abs(bal[f]).toLocaleString() + '円</td>'
+         + '<td style="text-align:right"><button class="small" onclick="toggleDetail(\'' + esc(f) + '\')">'
+         + (window.detailFamily===f ? '閉じる' : '詳細') + '</button></td></tr>';
+      if (window.detailFamily === f){
+        var recs = D.records.filter(function(r){
+          return r.date.slice(0,7)===m && (r.driver===f || r.rider===f);
+        }).sort(function(a,b){ return a.date < b.date ? -1 : 1; });
+        h += '<tr><td colspan="3" style="background:#fafafa">'
+           + recs.map(function(r){
+               var mine = r.driver===f;
+               return fmtDate(r.date) + ' ' + esc(r.place) + ' '
+                 + (mine ? esc(r.rider) + 'を乗せた' : esc(r.driver) + 'に乗せてもらった')
+                 + '（' + esc(r.leg) + '）'
+                 + '<span class="' + (mine?'plus':'minus') + '">'
+                 + (mine?'もらう ':'わたす ') + r.amount.toLocaleString() + '円</span>';
+             }).join('<br>')
+           + '</td></tr>';
+      }
+    });
+    h += '</table>';
+    if (pays.length)
+      h += '<div class="line" style="margin-top:8px">' + pays.map(esc).join('<br>') + '</div>';
+    h += '<div class="btns"><button class="plain" onclick="copySettle(\'' + m + '\')">LINE用にコピー</button></div></div>';
+    window['settleText_' + m] = label + ' 配車の実費分担精算\n' + pays.join('\n');
+  });
+  return h;
+}
+
+function toggleDetail(f){
+  window.detailFamily = window.detailFamily===f ? '' : f;
+  render();
+}
+function copySettle(m){
+  var text = window['settleText_' + m] || '';
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){ alert('コピーしました'); });
+  } else {
+    prompt('コピーしてください', text);
+  }
+}
+
+function entryForm(eventId, type){
+  window.formEvent = eventId;
+  window.formType = type;
+  render();
+}
+function formHtml(eventId, type){
+  var mine = myFamily();
+  return '<div style="border-top:1px solid #eee;margin-top:12px;padding-top:10px">'
+    + '<div class="formhead"><h2>' + (type==='offer' ? '運転できます' : '乗りたい') + '</h2>'
+    + '<button class="close" onclick="hideForm()">×</button></div>'
+    + '<label>あなたの家庭</label><select id="fFamily">'
+    + '<option value=""' + (mine ? '' : ' selected') + '>―― 選択してください ――</option>'
+    + D.families.map(function(n){
+        return '<option' + (n===mine ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('')
+    + '</select>'
+    + (type==='offer'
+        ? '<label>席数（自分の子を除く空き席）</label><select id="fSeats">'
+          + [1,2,3,4,5,6].map(function(n){
+              return '<option value="' + n + '"' + (n===2 ? ' selected' : '') + '>' + n + '席</option>';
+            }).join('') + '</select>'
+        : '<label>子どもの人数</label><select id="fKids">'
+          + [1,2,3].map(function(n){
+              return '<option value="' + n + '"' + (n===1 ? ' selected' : '') + '>' + n + '人</option>';
+            }).join('') + '</select>'
+          + '<label>大人の人数</label><select id="fAdults">'
+          + [0,1,2].map(function(n){
+              return '<option value="' + n + '"' + (n===1 ? ' selected' : '') + '>' + n + '人</option>';
+            }).join('') + '</select>')
+    + '<label>往復／片道</label><select id="fLeg">'
+    + '<option>往復</option><option>往路のみ</option><option>復路のみ</option></select>'
+    + '<div class="btns"><button class="green" onclick="submitEntry(' + eventId + ',\'' + type + '\')">登録</button>'
+    + '<button class="plain" onclick="hideForm()">やめる</button></div></div>';
+}
+function adminOn(){
+  var pin = askPin();
+  if (pin === null) return;
+  window.adminMode = true;
+  render();
+}
+function hideForm(){ window.formEvent = null; render(); }
+function submitEntry(eventId, type){
+  var family = document.getElementById('fFamily').value;
+  if (!family){ alert('家庭を選択してください'); return; }
+  try { localStorage.setItem('soccer_myFamily', family); } catch(e){}
+  var leg = document.getElementById('fLeg').value;
+  var seats, detail = '';
+  if (type === 'offer'){
+    seats = Number(document.getElementById('fSeats').value) || 1;
+  } else {
+    var kids = Number(document.getElementById('fKids').value) || 1;
+    var adults = Number(document.getElementById('fAdults').value) || 0;
+    seats = kids + adults;
+    detail = '子' + kids + (adults ? '・大人' + adults : '');
+  }
+  // 先に画面へ反映し、保存は裏で行う（体感を速くするため）
+  D.entries.push({ id: 'tmp' + Date.now(), eventId: eventId, type: type,
+                   family: family, seats: seats, leg: leg, detail: detail });
+  window.formEvent = null; render();
+  run().addEntry(eventId, type, family, seats, leg, detail);
+}
+function delEntry(id){
+  if (!confirm('この登録を取り消しますか？割り当て済みの場合は割り当ても解除されます。')) return;
+  D.entries = D.entries.filter(function(e){ return e.id !== id; });
+  D.assignments = D.assignments.filter(function(a){ return a.requestId !== id && a.offerId !== id; });
+  render();
+  run().deleteEntry(id, myFamily());
+}
+function doAssign(reqId, offerId){
+  D.assignments.push({ requestId: reqId, offerId: offerId });
+  render();
+  run().assign(reqId, offerId, myFamily());
+}
+function askPin(){
+  var saved = '';
+  try { saved = localStorage.getItem('soccer_adminPin') || ''; } catch(e){}
+  var pin = prompt('管理者PINを入力してください', saved);
+  if (pin === null) return null;
+  try { localStorage.setItem('soccer_adminPin', pin); } catch(e){}
+  return pin;
+}
+function cancelEv(id){
+  if (!confirm('この練習を中止にしますか？登録ボタンが消え、精算記録は作られません。')) return;
+  var pin = askPin();
+  if (pin === null) return;
+  run().cancelEvent(id, pin, myFamily());
+}
+function completeEv(id){
+  if (!confirm('実施済みにして乗車記録を作成しますか？')) return;
+  var pin = askPin();
+  if (pin === null) return;
+  run().completeEvent(id, pin, myFamily());
+}
+function addEv(){
+  var date = document.getElementById('evDate').value;
+  if (!date){ alert('日付を入れてください'); return; }
+  var pin = askPin();
+  if (pin === null) return;
+  run().addEvent(date,
+    document.getElementById('evPlace').value,
+    document.getElementById('evTime').value,
+    document.getElementById('evDeadline').value,
+    pin, myFamily(), document.getElementById('evPractice').value);
+}
+load();
+</script>
+</body>
+</html>
