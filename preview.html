@@ -818,6 +818,18 @@ function recruitHtml(){
                 ? '<button class="cancel" onclick="delEntry(' + r.id + ')">取消</button>' : '')
            + '</div>';
       });
+      if (ev.status==='調整中' && undecided.length){
+        var fit = undecided.filter(function(r){ return left >= r.seats; });
+        if (fit.length){
+          h += '<div style="margin-top:6px;font-size:12px;color:#888">乗せる家庭を選ぶ</div>'
+             + '<div style="line-height:2.2">'
+             + fit.map(function(r){
+                 return '<button class="small" onclick="doAssign(' + r.id + ',' + o.id + ')">'
+                      + esc(shortFam(r.family)) + '（' + r.seats + '席）</button>';
+               }).join(' ')
+             + '</div>';
+        }
+      }
       h += '</div>';
     });
     undecided.forEach(function(r){
@@ -830,14 +842,8 @@ function recruitHtml(){
          + esc(shortFam(r.family))
          + (r.detail ? ' ' + esc(r.detail) : r.seats + '人')
          + '（' + esc(r.leg) + '）</span><span style="white-space:nowrap">'
-         + (ev.status==='調整中'
-              ? avail.map(function(o){
-                  return '<button class="small" onclick="doAssign(' + r.id + ',' + o.id + ')">'
-                       + esc(shortFam(o.family).replace(/^\d+\s/,'')) + '</button>';
-                }).join(' ')
-              : '')
          + (ev.status==='調整中' && !avail.length && offers.length
-              ? '<span class="meta">空きなし</span>' : '')
+              ? '<span class="meta">空きのある車がありません</span>' : '')
          + (ev.status==='調整中' && (!myFamily() || myFamily()===r.family)
               ? ' <button class="cancel" onclick="delEntry(' + r.id + ')">取消</button>' : '')
          + '</span></div>';
