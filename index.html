@@ -134,6 +134,7 @@
   <button id="tabHome" class="on" onclick="showTab('home')"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5L22 11h-2.5v9.5h-5v-6h-5v6h-5V11H2z"/></svg></span>ホーム</button>
   <button id="tabRide" onclick="showTab('recruit')"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M4 17v-4.5c0-.8.5-1.5 1.2-1.8L6.6 6.9C6.9 5.9 7.8 5.2 8.9 5.2h6.2c1.1 0 2 .7 2.3 1.7l1.4 3.8c.7.3 1.2 1 1.2 1.8V17a1.8 1.8 0 0 1-1.8 1.8h-.9a1.8 1.8 0 0 1-1.8-1.8H8.5a1.8 1.8 0 0 1-1.8 1.8h-.9A1.8 1.8 0 0 1 4 17zm3.4-6.3h9.2l-1-2.9c-.1-.4-.5-.6-.9-.6H9.3c-.4 0-.8.2-.9.6l-1 2.9zM6.8 15.4a1.3 1.3 0 1 0 0-2.6 1.3 1.3 0 0 0 0 2.6zm10.4 0a1.3 1.3 0 1 0 0-2.6 1.3 1.3 0 0 0 0 2.6z"/></svg></span>配車</button>
   <button id="tabVideo" onclick="showTab('video')"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M10 9.2v5.6L15 12z" fill="#fff"/></svg></span>動画</button>
+  <button id="tabPast" onclick="showTab('past')"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M5 3h14a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm2 4v2h10V7zm0 4v2h10v-2zm0 4v2h6v-2z"/></svg></span>これまで</button>
 </nav>
 
 <script>
@@ -207,6 +208,7 @@ function showTab(t){ tab = t;
   document.getElementById('tabHome').className = t==='home' ? 'on' : '';
   document.getElementById('tabRide').className = (t==='recruit'||t==='settle') ? 'on' : '';
   document.getElementById('tabVideo').className = t==='video' ? 'on' : '';
+  document.getElementById('tabPast').className = t==='past' ? 'on' : '';
   document.getElementById('subTabs').style.display = (t==='recruit'||t==='settle') ? 'flex' : 'none';
   document.getElementById('tabRecruit').className = t==='recruit' ? 'on' : '';
   document.getElementById('tabSettle').className = t==='settle' ? 'on' : '';
@@ -255,7 +257,7 @@ function run(){ saving(true);
 function render(){
   if (!D) return;
   document.getElementById('main').innerHTML =
-    tab==='home' ? homeHtml() : tab==='recruit' ? recruitHtml() : tab==='settle' ? settleHtml() : videoHtml();
+    tab==='home' ? homeHtml() : tab==='recruit' ? recruitHtml() : tab==='settle' ? settleHtml() : tab==='past' ? pastHtml() : videoHtml();
   var aboutEl = document.getElementById('about');
   aboutEl.innerHTML = window.showAbout ? aboutHtml() : '';
   aboutEl.style.display = window.showAbout ? 'block' : 'none';
@@ -460,7 +462,7 @@ function pastRowsHtml(){
     var dd = new Date(e.date + 'T00:00:00');
     var type = e.kind === '試合' ? '試合' : '練習';
     var name = bandName(e.title), place = bandPlaceLabel(e.title);
-    h += '<div class="schedrow" style="opacity:.75">'
+    h += '<div class="schedrow">'
       + '<div class="datebadge"><div class="d">' + dd.getDate() + '</div>'
       + '<div class="w">' + '日月火水木金土'[dd.getDay()] + '</div></div>'
       + '<div style="flex:1;min-width:0"><div>'
@@ -585,17 +587,6 @@ function homeHtml(){
           + '</a></div>';
       h += '</div>';
     }
-    var pastList = pastBandList();
-    if (pastList.length){
-      h += '<div class="card"><h2>これまでの練習・試合</h2>'
-        + '<div style="text-align:center;padding-top:4px"><a href="#" '
-        + 'onclick="window.showPastHome=!window.showPastHome;render();return false;" '
-        + 'style="color:#2e7d32;text-decoration:none;font-size:14px">'
-        + (window.showPastHome ? '閉じる' : '表示する（' + pastList.length + '件）')
-        + '</a></div>'
-        + (window.showPastHome ? pastRowsHtml() : '')
-        + '</div>';
-    }
   } else {
     h += '<div class="card"><h2>次の練習</h2><div class="meta">予定はまだ登録されていません</div></div>';
   }
@@ -610,6 +601,9 @@ function playVideo(id){
   if (f) f.src = 'https://www.youtube.com/embed/' + id + '?autoplay=1&rel=0';
   var el = document.getElementById('ytPlayerWrap');
   if (el) el.scrollIntoView({behavior:'smooth', block:'center'});
+}
+function pastHtml(){
+  return '<div class="card"><h2>これまでの練習・試合</h2>' + pastRowsHtml() + '</div>';
 }
 function videoHtml(){
   var dates = Object.keys(VIDEOS).sort().reverse();
@@ -700,6 +694,7 @@ function aboutHtml(){
         + '実施済みへの確定と精算記録の作成は、練習が終わったあと自動で行われます。')
     + sec('video','動画について',
         '試合や練習の動画をまとめています。限定公開ですので、リンクを外部に共有しないでください。')
+    + '<div style="text-align:center;margin-top:16px"><a href="#" onclick="window.showAbout=false;adminOn();return false;" style="color:#bbb;font-size:12px">管理者</a></div>'
     + '</div>';
   return h;
 }
@@ -758,12 +753,6 @@ function recruitHtml(){
     + ('0' + (today.getMonth()+1)).slice(-2) + '-' + ('0' + today.getDate()).slice(-2);
   var past = D.events.filter(function(ev){ return eventPassed(ev); });
   var future = D.events.filter(function(ev){ return !eventPassed(ev); });
-  if (past.length)
-    h += '<div class="admin"><a href="#" onclick="window.showPast=!window.showPast;render();return false;">'
-       + (window.showPast ? '閉じる' : 'これまでの練習・試合を表示する')
-       + '</a></div>';
-  if (window.showPast && pastBandList().length)
-    h += '<div class="card"><h2>これまでの練習・試合</h2>' + pastRowsHtml() + '</div>';
   var events = future;
   var assignOf = {};
   D.assignments.forEach(function(a){ assignOf[a.requestId] = a.offerId; });
@@ -890,7 +879,6 @@ function recruitHtml(){
     h += '</div>';
   });
   if (!window.adminMode){
-    h += '<div class="admin"><a href="#" onclick="adminOn();return false;">管理者</a></div>';
     return h;
   }
   h += '<div class="card"><h2>練習日を追加</h2>'
@@ -918,7 +906,8 @@ function settleHtml(){
   [sel].forEach(function(m){
     var bal = {};
     D.families.forEach(function(f){ bal[f] = 0; });
-    D.records.filter(function(r){ return r.date.slice(0,7)===m; }).forEach(function(r){
+    var recs = D.records.filter(function(r){ return r.date.slice(0,7)===m; });
+    recs.forEach(function(r){
       bal[r.driver] = (bal[r.driver]||0) + r.amount;
       bal[r.rider] = (bal[r.rider]||0) - r.amount;
     });
@@ -931,39 +920,39 @@ function settleHtml(){
     var pays = [], i = 0, j = 0;
     while (i < debtors.length && j < creditors.length){
       var x = Math.min(debtors[i].amt, creditors[j].amt);
-      pays.push(debtors[i].name + ' → ' + creditors[j].name + ' ' + x.toLocaleString() + '円');
+      pays.push({ from: debtors[i].name, to: creditors[j].name, amt: x });
       debtors[i].amt -= x; creditors[j].amt -= x;
       if (!debtors[i].amt) i++;
       if (!creditors[j].amt) j++;
     }
-    var label = m.replace('-', '年') + '月';
-    h += '<div class="card"><h2>' + label + '</h2><table>';
-    names.forEach(function(f){
-      h += '<tr><td>' + esc(f) + '</td><td class="' + (bal[f]>0?'plus':'minus') + '">'
-         + (bal[f]>0 ? 'もらう ' : 'わたす ') + Math.abs(bal[f]).toLocaleString() + '円</td>'
-         + '<td style="text-align:right"><button class="small" onclick="toggleDetail(\'' + esc(f) + '\')">'
-         + (window.detailFamily===f ? '閉じる' : '詳細') + '</button></td></tr>';
-      if (window.detailFamily === f){
-        var recs = D.records.filter(function(r){
-          return r.date.slice(0,7)===m && (r.driver===f || r.rider===f);
+    var label = Number(m.slice(5,7)) + '月の精算';
+    h += '<div class="card"><h2>' + label + '</h2>';
+    if (!pays.length) h += '<div class="meta">精算はありません</div>';
+    pays.forEach(function(pay, idx){
+      var key = m + '_' + idx;
+      h += '<div style="border-top:' + (idx ? '1px solid #f0f0f0' : 'none') + '">'
+         + '<div class="row" style="padding:12px 0;cursor:pointer" onclick="toggleDetail(\'' + key + '\')">'
+         + '<span>' + esc(shortFam(pay.from))
+         + ' <span style="color:#2e7d32;font-weight:bold">→</span> '
+         + esc(shortFam(pay.to)) + '</span>'
+         + '<span><b>' + pay.amt.toLocaleString() + '円</b> '
+         + '<span style="color:#bbb;font-size:12px">' + (window.detailFamily===key ? '▲' : '▼') + '</span></span></div>';
+      if (window.detailFamily === key){
+        var rel = recs.filter(function(r){
+          return (r.rider===pay.from && r.driver===pay.to)
+              || (r.rider===pay.to && r.driver===pay.from);
         }).sort(function(a,b){ return a.date < b.date ? -1 : 1; });
-        h += '<tr><td colspan="3" style="background:#fafafa">'
-           + recs.map(function(r){
-               var mine = r.driver===f;
-               return fmtDate(r.date) + ' ' + esc(r.place) + ' '
-                 + (mine ? esc(r.rider) + 'を乗せた' : esc(r.driver) + 'に乗せてもらった')
-                 + '（' + esc(r.leg) + '）'
-                 + '<span class="' + (mine?'plus':'minus') + '">'
-                 + (mine?'もらう ':'わたす ') + r.amount.toLocaleString() + '円</span>';
-             }).join('<br>')
-           + '</td></tr>';
+        h += '<div style="background:#fafafa;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:13px;line-height:1.9">'
+           + (rel.length ? rel.map(function(r){
+               return fmtDate(r.date) + ' ' + esc(r.place) + '（' + esc(r.leg) + '）'
+                 + esc(shortFam(r.rider)) + ' → ' + esc(shortFam(r.driver))
+                 + ' ' + r.amount.toLocaleString() + '円';
+             }).join('<br>') : '内訳はありません')
+           + '</div>';
       }
+      h += '</div>';
     });
-    h += '</table>';
-    if (pays.length)
-      h += '<div class="line" style="margin-top:8px">' + pays.map(esc).join('<br>') + '</div>';
-    h += '<div class="btns"><button class="plain" onclick="copySettle(\'' + m + '\')">LINE用にコピー</button></div></div>';
-    window['settleText_' + m] = label + ' 配車の実費分担精算\n' + pays.join('\n');
+    h += '<div class="meta" style="text-align:center;margin-top:10px">家庭同士で直接お渡しください</div></div>';
   });
   return h;
 }
