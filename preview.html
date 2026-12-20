@@ -134,7 +134,7 @@
   <button id="tabHome" class="on" onclick="showTab('home')"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5L22 11h-2.5v9.5h-5v-6h-5v6h-5V11H2z"/></svg></span>ホーム</button>
   <button id="tabRide" onclick="showTab('recruit')"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M4 17v-4.5c0-.8.5-1.5 1.2-1.8L6.6 6.9C6.9 5.9 7.8 5.2 8.9 5.2h6.2c1.1 0 2 .7 2.3 1.7l1.4 3.8c.7.3 1.2 1 1.2 1.8V17a1.8 1.8 0 0 1-1.8 1.8h-.9a1.8 1.8 0 0 1-1.8-1.8H8.5a1.8 1.8 0 0 1-1.8 1.8h-.9A1.8 1.8 0 0 1 4 17zm3.4-6.3h9.2l-1-2.9c-.1-.4-.5-.6-.9-.6H9.3c-.4 0-.8.2-.9.6l-1 2.9zM6.8 15.4a1.3 1.3 0 1 0 0-2.6 1.3 1.3 0 0 0 0 2.6zm10.4 0a1.3 1.3 0 1 0 0-2.6 1.3 1.3 0 0 0 0 2.6z"/></svg></span>配車</button>
   <button id="tabVideo" onclick="showTab('video')"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M10 9.2v5.6L15 12z" fill="#fff"/></svg></span>動画</button>
-  <button id="tabPast" onclick="showTab('past')"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 10 10h-2.2A7.8 7.8 0 1 1 12 4.2V2zm-1 4h2v6l5 3-1 1.7-6-3.6z"/></svg></span>これまで</button>
+  <button id="tabPast" onclick="showTab('past')"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M5 3h14a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm2 4v2h10V7zm0 4v2h10v-2zm0 4v2h6v-2z"/></svg></span>これまで</button>
 </nav>
 
 <script>
@@ -462,7 +462,7 @@ function pastRowsHtml(){
     var dd = new Date(e.date + 'T00:00:00');
     var type = e.kind === '試合' ? '試合' : '練習';
     var name = bandName(e.title), place = bandPlaceLabel(e.title);
-    h += '<div class="schedrow" style="opacity:.75">'
+    h += '<div class="schedrow">'
       + '<div class="datebadge"><div class="d">' + dd.getDate() + '</div>'
       + '<div class="w">' + '日月火水木金土'[dd.getDay()] + '</div></div>'
       + '<div style="flex:1;min-width:0"><div>'
@@ -692,6 +692,7 @@ function aboutHtml(){
         '練習自体が中止のときは、LINEの連絡が正式です。このページにも「中止」と表示され、精算記録は作られません。<br>'
         + '乗る／出すのをやめる家庭は、自分の登録の「取消」を押してください。割り当て済みの場合は割り当ても解除されます。締切を過ぎていたら、LINEでも相手に一言お願いします。<br>'
         + '実施済みへの確定と精算記録の作成は、練習が終わったあと自動で行われます。')
+    + '<div style="text-align:center;margin-top:16px"><a href="#" onclick="window.showAbout=false;adminOn();return false;" style="color:#bbb;font-size:12px">管理者</a></div>'
     + sec('video','動画について',
         '試合や練習の動画をまとめています。限定公開ですので、リンクを外部に共有しないでください。')
     + '</div>';
@@ -878,7 +879,6 @@ function recruitHtml(){
     h += '</div>';
   });
   if (!window.adminMode){
-    h += '<div class="admin"><a href="#" onclick="adminOn();return false;">管理者</a></div>';
     return h;
   }
   h += '<div class="card"><h2>練習日を追加</h2>'
