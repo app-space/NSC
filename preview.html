@@ -801,6 +801,20 @@ function recruitHtml(){
                   ? '<span style="color:#bbb">割り当て締切：' + deadlineOf(ev.date, 1) + '（済み）</span>'
                   : '割り当て締切：' + deadlineOf(ev.date, 1))
               + '</div>' : '');
+    if (ev.status !== '実施済み' && ev.status !== '中止' && priceOf(ev.place) > 0){
+      h += '<div class="btns"><button class="orange" onclick="entryForm(' + ev.id + ',\'request\')">'
+         + '<span class="en">乗りたい</span></button>'
+         + '<button class="green" onclick="entryForm(' + ev.id + ',\'offer\')">'
+         + '<span class="en">運転できます</span></button></div>'
+         + '<div style="display:flex;gap:8px;font-size:12px;text-align:center;margin-top:4px">'
+         + '<div style="flex:1">' + (deadlinePassed(ev.date, 3)
+              ? '<span style="color:#bbb">' + deadlineOf(ev.date, 3) + 'まで（〆切済み）</span>'
+              : deadlineOf(ev.date, 3) + 'まで') + '</div>'
+         + '<div style="flex:1">' + (deadlinePassed(ev.date, 2)
+              ? '<span style="color:#bbb">' + deadlineOf(ev.date, 2) + 'まで（〆切済み）</span>'
+              : deadlineOf(ev.date, 2) + 'まで') + '</div></div>';
+      if (window.formEvent === ev.id) h += formHtml(ev.id, window.formType);
+    }
     offers.forEach(function(o){
       var riders = reqs.filter(function(r){ return assignOf[r.id]===o.id; });
       var used = riders.reduce(function(sum, r){ return sum + r.seats; }, 0);
@@ -833,9 +847,9 @@ function recruitHtml(){
       h += '</div>';
     });
     if (ev.status==='調整中' && undecided.length && offers.length)
-      h += '<button onclick="recommendAssign(' + ev.id + ')" style="width:100%;margin:8px 0;'
-         + 'background:#2e7d32;color:#fff;border:none;border-radius:10px;padding:10px;font-weight:bold;font-size:14px">'
-         + 'おすすめ割り当て</button>';
+      h += '<div style="text-align:center;margin:8px 0"><button onclick="recommendAssign(' + ev.id + ')" '
+         + 'style="background:#fff;color:#2e7d32;border:1.5px solid #2e7d32;border-radius:999px;'
+         + 'padding:5px 18px;font-weight:bold;font-size:13px">おすすめ割り当て</button></div>';
     undecided.forEach(function(r){
       var avail = offers.filter(function(o){
         var used = reqs.filter(function(x){ return assignOf[x.id]===o.id; })
@@ -852,20 +866,6 @@ function recruitHtml(){
               ? ' <button class="cancel" onclick="delEntry(' + r.id + ')">取消</button>' : '')
          + '</span></div>';
     });
-    if (ev.status !== '実施済み' && ev.status !== '中止' && priceOf(ev.place) > 0){
-      h += '<div class="btns"><button class="orange" onclick="entryForm(' + ev.id + ',\'request\')">'
-         + '<span class="en">乗りたい</span></button>'
-         + '<button class="green" onclick="entryForm(' + ev.id + ',\'offer\')">'
-         + '<span class="en">運転できます</span></button></div>'
-         + '<div style="display:flex;gap:8px;font-size:12px;text-align:center;margin-top:4px">'
-         + '<div style="flex:1">' + (deadlinePassed(ev.date, 3)
-              ? '<span style="color:#bbb">' + deadlineOf(ev.date, 3) + 'まで（〆切済み）</span>'
-              : deadlineOf(ev.date, 3) + 'まで') + '</div>'
-         + '<div style="flex:1">' + (deadlinePassed(ev.date, 2)
-              ? '<span style="color:#bbb">' + deadlineOf(ev.date, 2) + 'まで（〆切済み）</span>'
-              : deadlineOf(ev.date, 2) + 'まで') + '</div></div>';
-      if (window.formEvent === ev.id) h += formHtml(ev.id, window.formType);
-    }
     if (window.adminMode && ev.status === '調整中')
       h += '<div class="btns"><button class="plain" onclick="completeEv(' + ev.id + ')">実施済みにする</button>'
          + '<button class="plain" onclick="cancelEv(' + ev.id + ')">中止にする</button></div>';
