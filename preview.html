@@ -957,10 +957,12 @@ function entryForm(eventId, type){
   window.formEvent = eventId;
   window.formType = type;
   render();
+  var el = document.getElementById('entryFormBox');
+  if (el) el.scrollIntoView({ behavior:'smooth', block:'center' });
 }
 function formHtml(eventId, type){
   var mine = myFamily();
-  return '<div style="border-top:1px solid #eee;margin-top:12px;padding-top:10px">'
+  return '<div id="entryFormBox" style="border-top:1px solid #eee;margin-top:12px;padding-top:10px">'
     + '<div class="formhead"><h2>' + (type==='offer' ? '運転できます' : '乗りたい') + '</h2>'
     + '<button class="close" onclick="hideForm()">×</button></div>'
     + '<label>あなたの家庭</label><select id="fFamily">'
