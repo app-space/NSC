@@ -674,6 +674,11 @@ function aboutHtml(){
         + '・運転できます：練習日の2日前 21時まで<br>'
         + '・割り当て：乗りたいの登録がそろったタイミングで、遅くとも前日までに運転する家庭が行います<br>'
         + '締切を過ぎた場合は、LINEで個別にご相談ください。')
+    + sec('recommend','おすすめ割り当てについて',
+        '未決定の家庭がいる日に表示されるボタンです。押すと、過去に乗せてもらった組み合わせを優先し、'
+        + '運転の負担が偏らないように、空きのある車へ自動で振り分けます。<br>'
+        + 'あくまで目安ですので、割り当て後に家庭同士で相談して変更しても構いません。'
+        + '席が足りない家庭は割り当てられず、未決定のまま残ります。')
     + sec('fare','金額の決まり方',
         'ガソリン代の実費を目安に場所ごとに決めています（燃費10km/L、180円/L）。'
         + '<table><tr><th>場所</th><th>往復</th><th>片道</th></tr>' + fareRows + '</table>'
@@ -847,9 +852,12 @@ function recruitHtml(){
       h += '</div>';
     });
     if (ev.status==='調整中' && undecided.length && offers.length)
-      h += '<div style="text-align:center;margin:8px 0"><button onclick="recommendAssign(' + ev.id + ')" '
-         + 'style="background:#fff;color:#2e7d32;border:1.5px solid #2e7d32;border-radius:999px;'
-         + 'padding:5px 18px;font-weight:bold;font-size:13px">おすすめ割り当て</button></div>';
+      h += '<div style="text-align:center;margin:10px 0 4px"><button onclick="recommendAssign(' + ev.id + ')" '
+         + 'style="background:#eef7f0;color:#14532d;border:1.5px solid #2e7d32;border-radius:999px;'
+         + 'padding:7px 20px;font-weight:bold;font-size:14px">'
+         + '<svg width="15" height="15" viewBox="0 0 24 24" fill="#2e7d32" style="vertical-align:-2px"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8zM19 15l.9 3.1L23 19l-3.1.9L19 23l-.9-3.1L15 19l3.1-.9z"/></svg> '
+         + 'おすすめ割り当て</button>'
+         + '<div style="font-size:11px;color:#999;margin-top:3px">過去の組み合わせと運転の負担から自動で振り分けます</div></div>';
     undecided.forEach(function(r){
       var avail = offers.filter(function(o){
         var used = reqs.filter(function(x){ return assignOf[x.id]===o.id; })
