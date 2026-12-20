@@ -706,7 +706,7 @@ function statusInfo(ev, offers, reqs, assignOf){
   if (!offers.length && !reqs.length) return ['#9e9e9e', 'まだ登録がありません'];
   if (undecided > Math.max(0, offerSeats - assigned))
     return ['#ef6c00', 'あと' + (undecided - Math.max(0, offerSeats - assigned)) + '席必要です'];
-  if (undecided > 0) return ['#ef6c00', '未決定 ' + reqs.filter(function(r){return !assignOf[r.id];}).length + '家庭'];
+  if (undecided > 0) return ['#ef6c00', '未決定の家庭があります'];
   if (reqs.length) return ['#2e7d32', '✓ 全員乗れます'];
   return ['#2e7d32', '席に空きがあります'];
 }
@@ -794,69 +794,54 @@ function recruitHtml(){
               + (pl.distance && pl.travel ? '・' : '') + esc(pl.travel) + '</div>' : '')
        + '</div></div>'
        + bandDescHtml(ev.date)
+       + (priceOf(ev.place) > 0 && ev.status === '調整中' ? statusBandHtml(ev, offers, reqs, assignOf) : '')
        + (ev.status!=='実施済み' && priceOf(ev.place) > 0
             ? '<div style="font-size:13px;margin-bottom:8px">'
               + (deadlinePassed(ev.date, 1)
                   ? '<span style="color:#bbb">割り当て締切：' + deadlineOf(ev.date, 1) + '（済み）</span>'
                   : '割り当て締切：' + deadlineOf(ev.date, 1))
               + '</div>' : '');
-    var mine = myFamily();
     offers.forEach(function(o){
       var riders = reqs.filter(function(r){ return assignOf[r.id]===o.id; });
       var used = riders.reduce(function(sum, r){ return sum + r.seats; }, 0);
       var left = Math.max(0, o.seats - used);
-      var dots = '';
-      for (var i=0;i<o.seats;i++)
-        dots += '<span style="display:inline-block;width:13px;height:13px;border-radius:50%;margin-left:5px;'
-              + (i<used ? 'background:#333' : 'border:1.5px solid #bbb;background:#fff') + '"></span>';
-      h += '<div class="driverline"><div class="row"><span>' + ICON_CAR + ' <b>' + esc(shortFam(o.family)) + '</b></span>'
-         + '<span>' + dots + '</span></div>'
-         + '<div class="meta">' + (riders.length
-              ? riders.map(function(r){ return esc(shortFam(r.family)); }).join('・') + ' が乗車'
-              : '空き' + left + '席')
-           + (riders.length && left>0 ? '・空き' + left + '席' : '')
-           + '（' + esc(o.leg) + '）'
-           + (ev.status==='調整中' && (!mine || mine===o.family)
-                ? ' <button class="cancel" onclick="delEntry(' + o.id + ')">取消</button>' : '')
-           + '</div>';
+      h += '<div class="driverline"><div class="row"><span>' + ICON_CAR + ' ' + esc(shortFam(o.family))
+         + '（残り' + left + '席・' + esc(o.leg) + '）</span>'
+         + (ev.status==='調整中' && (!myFamily() || myFamily()===o.family)
+              ? '<button class="cancel" onclick="delEntry(' + o.id + ')">取消</button>' : '')
+         + '</div>';
       riders.forEach(function(r){
         h += '<div class="row rider"><span>└ ' + esc(shortFam(r.family))
            + (r.detail ? ' ' + esc(r.detail) : r.seats + '人')
-           + '（' + esc(r.leg) + '）</span><span>'
-           + (ev.status==='調整中'
-                ? '<button class="cancel" onclick="doUnassign(' + r.id + ')">戻す</button>' : '')
-           + (ev.status==='調整中' && (!mine || mine===r.family)
-                ? ' <button class="cancel" onclick="delEntry(' + r.id + ')">取消</button>' : '')
-           + '</span></div>';
+           + '（' + esc(r.leg) + '）</span>'
+           + (ev.status==='調整中' && (!myFamily() || myFamily()===r.family)
+                ? '<button class="cancel" onclick="delEntry(' + r.id + ')">取消</button>' : '')
+           + '</div>';
       });
       h += '</div>';
     });
-    if (undecided.length && ev.status==='調整中'){
-      h += '<div style="border:1.5px dashed #ef6c00;background:#fff8f0;border-radius:12px;padding:10px 12px;margin:8px 0">'
-         + '<div style="color:#ef6c00;font-weight:bold;font-size:13px;margin-bottom:4px">乗りたい・未決定</div>';
-      undecided.forEach(function(r){
-        var avail = offers.filter(function(o){
-          var used = reqs.filter(function(x){ return assignOf[x.id]===o.id; })
-                         .reduce(function(sum, x){ return sum + x.seats; }, 0);
-          return o.seats - used >= r.seats;
-        });
-        h += '<div class="row"><span>' + esc(shortFam(r.family))
-           + '（' + r.seats + '席・' + esc(r.leg) + '）</span><span>'
-           + avail.map(function(o){
-               return '<button class="small" onclick="doAssign(' + r.id + ',' + o.id + ')">'
-                    + esc(shortFam(o.family).replace(/^\d+\s/,'')) + '</button>';
-             }).join(' ')
-           + (!avail.length && offers.length ? '<span class="meta">空きなし</span>' : '')
-           + (!mine || mine===r.family
-                ? ' <button class="cancel" onclick="delEntry(' + r.id + ')">取消</button>' : '')
-           + '</span></div>';
+    undecided.forEach(function(r){
+      var avail = offers.filter(function(o){
+        var used = reqs.filter(function(x){ return assignOf[x.id]===o.id; })
+                       .reduce(function(sum, x){ return sum + x.seats; }, 0);
+        return o.seats - used >= r.seats;
       });
-      if (offers.length)
-        h += '<button onclick="recommendAssign(' + ev.id + ')" style="width:100%;margin-top:8px;'
-           + 'background:#2e7d32;color:#fff;border:none;border-radius:10px;padding:10px;font-weight:bold;font-size:14px">'
-           + 'おすすめ割り当て</button>';
-      h += '</div>';
-    }
+      h += '<div class="row" style="padding:6px 0"><span><span style="color:#ef6c00;font-weight:bold">乗りたい</span> '
+         + esc(shortFam(r.family))
+         + (r.detail ? ' ' + esc(r.detail) : r.seats + '人')
+         + '（' + esc(r.leg) + '）</span><span style="white-space:nowrap">'
+         + (ev.status==='調整中'
+              ? avail.map(function(o){
+                  return '<button class="small" onclick="doAssign(' + r.id + ',' + o.id + ')">'
+                       + esc(shortFam(o.family).replace(/^\d+\s/,'')) + '</button>';
+                }).join(' ')
+              : '')
+         + (ev.status==='調整中' && !avail.length && offers.length
+              ? '<span class="meta">空きなし</span>' : '')
+         + (ev.status==='調整中' && (!myFamily() || myFamily()===r.family)
+              ? ' <button class="cancel" onclick="delEntry(' + r.id + ')">取消</button>' : '')
+         + '</span></div>';
+    });
     if (ev.status !== '実施済み' && ev.status !== '中止' && priceOf(ev.place) > 0){
       h += '<div class="btns"><button class="orange" onclick="entryForm(' + ev.id + ',\'request\')">'
          + '<span class="en">乗りたい</span></button>'
@@ -1039,51 +1024,6 @@ function doAssign(reqId, offerId){
   D.assignments.push({ requestId: reqId, offerId: offerId });
   render();
   run().assign(reqId, offerId, myFamily());
-}
-
-function doUnassign(reqId){
-  D.assignments = D.assignments.filter(function(a){ return a.requestId !== reqId; });
-  render();
-  run().unassign(reqId, myFamily());
-}
-function recommendAssign(evId){
-  var assignOf = {};
-  D.assignments.forEach(function(a){ assignOf[a.requestId] = a.offerId; });
-  var offers = D.entries.filter(function(e){ return e.eventId===evId && e.type==='offer'; });
-  var reqs = D.entries.filter(function(e){ return e.eventId===evId && e.type==='request'; });
-  var undecided = reqs.filter(function(r){ return !assignOf[r.id]; })
-                      .sort(function(a,b){ return b.seats - a.seats; });
-  // 過去の組み合わせ回数と、運転した回数（負担）
-  var pair = {}, driveCount = {};
-  (D.records||[]).forEach(function(r){
-    pair[r.rider+'|'+r.driver] = (pair[r.rider+'|'+r.driver]||0) + 1;
-    driveCount[r.driver] = (driveCount[r.driver]||0) + 1;
-  });
-  var leftOf = {};
-  offers.forEach(function(o){
-    var used = reqs.filter(function(x){ return assignOf[x.id]===o.id; })
-                   .reduce(function(a,x){ return a+x.seats; },0);
-    leftOf[o.id] = o.seats - used;
-  });
-  var plan = [];
-  undecided.forEach(function(r){
-    var cands = offers.filter(function(o){ return leftOf[o.id] >= r.seats; });
-    if (!cands.length) return;
-    cands.sort(function(a,b){
-      var sa = (pair[r.family+'|'+a.family]||0)*10 - (driveCount[a.family]||0);
-      var sb = (pair[r.family+'|'+b.family]||0)*10 - (driveCount[b.family]||0);
-      return sb - sa;
-    });
-    var pick = cands[0];
-    leftOf[pick.id] -= r.seats;
-    plan.push([r.id, pick.id]);
-  });
-  if (!plan.length){ alert('割り当てできる車がありません'); return; }
-  plan.forEach(function(pr){
-    D.assignments.push({ requestId: pr[0], offerId: pr[1] });
-    run().assign(pr[0], pr[1], myFamily());
-  });
-  render();
 }
 function askPin(){
   var saved = '';
