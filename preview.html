@@ -807,13 +807,16 @@ function recruitHtml(){
        + '';
     if (ev.status !== '実施済み' && ev.status !== '中止' && priceOf(ev.place) > 0){
       h += '<div class="btns"><button class="orange" onclick="entryForm(' + ev.id + ',\'request\')">'
-         + '<span class="en">乗りたい</span><span style="display:block;font-size:11px;font-weight:normal;opacity:.85">'
-         + (deadlinePassed(ev.date, 3) ? deadlineOf(ev.date, 3) + 'まで（〆切済み）' : deadlineOf(ev.date, 3) + 'まで')
-         + '</span></button>'
+         + '<span class="en">乗りたい</span></button>'
          + '<button class="green" onclick="entryForm(' + ev.id + ',\'offer\')">'
-         + '<span class="en">運転できます</span><span style="display:block;font-size:11px;font-weight:normal;opacity:.85">'
-         + (deadlinePassed(ev.date, 2) ? deadlineOf(ev.date, 2) + 'まで（〆切済み）' : deadlineOf(ev.date, 2) + 'まで')
-         + '</span></button></div>';
+         + '<span class="en">運転できます</span></button></div>'
+         + '<div style="display:flex;gap:8px;font-size:12px;text-align:center;margin-top:3px">'
+         + '<div style="flex:1">' + (deadlinePassed(ev.date, 3)
+              ? '<span style="color:#bbb">' + deadlineOf(ev.date, 3) + 'まで（〆切済み）</span>'
+              : deadlineOf(ev.date, 3) + 'まで') + '</div>'
+         + '<div style="flex:1">' + (deadlinePassed(ev.date, 2)
+              ? '<span style="color:#bbb">' + deadlineOf(ev.date, 2) + 'まで（〆切済み）</span>'
+              : deadlineOf(ev.date, 2) + 'まで') + '</div></div>';
       if (window.formEvent === ev.id) h += formHtml(ev.id, window.formType);
     }
     offers.forEach(function(o){
