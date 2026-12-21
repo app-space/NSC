@@ -800,11 +800,10 @@ function recruitHtml(){
        + (ev.meetTime ? '集合 ' + esc(ev.meetTime) : '')
        + (ev.meetTime && ev.practiceTime ? '　' : '')
        + (ev.practiceTime ? kindLabel + ' ' + esc(ev.practiceTime) : '')
-       + '</div><div class="meta">'
-       + (priceOf(ev.place) > 0 ? '往復' + priceOf(ev.place) + '円' : '近いため配車は無しです')
+       + '</div><div class="meta" style="margin-top:1px">'
        + (pl && (pl.distance || pl.travel)
-            ? '　' + esc(pl.distance)
-              + (pl.distance && pl.travel ? '・' : '') + esc(pl.travel) : '')
+            ? esc(pl.distance) + (pl.distance && pl.travel ? '・' : '') + esc(pl.travel) + '・' : '')
+       + (priceOf(ev.place) > 0 ? '往復' + priceOf(ev.place) + '円' : '近いため配車は無しです')
        + '</div>'
        + '</div></div>'
        + bandDescHtml(ev.date)
