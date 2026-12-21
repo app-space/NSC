@@ -46,14 +46,13 @@
     border: 4px solid #c62828; color: #c62828; background: rgba(255,255,255,.88);
     font-size: 34px; font-weight: bold; letter-spacing: .12em; padding: 2px 14px 4px 18px;
     border-radius: 10px; z-index: 2; }
-  .next-top { background: linear-gradient(135deg, #14532d, #1b7a43); color: #fff; padding: 16px; }
+  .next-top { background: #fff; color: #222; padding: 0 16px 16px; }
   .next-top.match { background:
       repeating-linear-gradient(115deg, rgba(255,255,255,.10) 0 26px, rgba(255,255,255,0) 26px 58px),
       linear-gradient(135deg, #14532d, #1b7a43); }
-  .next-top h2 { display: inline-block; border: 1px solid rgba(255,255,255,.55);
-                  border-radius: 999px; padding: 2px 10px; font-size: 12px; margin-bottom: 8px; }
-  .next-top .meta { color: rgba(255,255,255,.85); }
-  .next-top a { color: #fff !important; }
+  .next-top h2 { display: block; margin: 0 -16px 12px; padding: 8px 16px; background: #2e7d32; color: #fff; font-size: 15px; }
+  .next-top .meta { color: #777; }
+  .next-top a { color: #2e7d32 !important; }
   .next-ride { padding: 12px 16px 16px; background: #eef7f0; }
   .next-ride h3 { margin: 0 0 6px; font-size: 14px; color: #14532d; }
   .next-ride .plain { background: #fff; color: #14532d; border: 1.5px solid #1b7a43 !important; }
@@ -200,6 +199,9 @@ function priceOf(place){
   var y = 0;
   D.places.forEach(function(p){ if (p.name === place) y = p.yen; });
   return y;
+}
+function displayPlace(place){
+  return String(place || '').replace(/アーバン[AB]/g, '和光スポーツアイランド');
 }
 function myFamily(){
   try { return localStorage.getItem('soccer_myFamily') || ''; } catch(e){ return ''; }
@@ -473,7 +475,7 @@ function pastRowsHtml(){
           ? ' <span style="color:#c62828;font-weight:bold">中止</span>' : '')
       + '</div>'
       + '<div style="color:#777;font-size:13px">'
-      + (name !== '練習' ? esc(name) + (place ? '・' : '') : '') + esc(place || '') + '</div>'
+      + (name !== '練習' ? esc(name) + (place ? '・' : '') : '') + esc(displayPlace(place || '')) + '</div>'
       + rideInfoHtml(e.date)
       + videoLinksHtml(e.date)
       + (cleanDesc(e.description)
@@ -509,16 +511,16 @@ function homeHtml(){
       + (next.place ? '<div style="font-size:19px;font-weight:bold;margin-top:2px"><a href="https://www.google.com/maps/search/'
           + encodeURIComponent(next.place.indexOf('アーバン') === 0 ? '和光スポーツアイランド' : next.place)
           + '" target="_blank" rel="noopener" style="color:#2e7d32;text-decoration:none">'
-          + esc(next.place) + ' ' + ICON_PIN + '</a></div>' : '')
+          + esc(displayPlace(next.place)) + ' ' + ICON_PIN + '</a></div>' : '')
       + (next.name && next.name !== '練習' ? '<div class="meta">' + esc(next.name) + '</div>' : '')
       + '';
     if (cancelled && next.practice){
-      h += '<div class="meta" style="border-top:1px solid rgba(255,255,255,.35);margin-top:8px;padding-top:8px;'
+      h += '<div class="meta" style="border-top:1px solid #eee;margin-top:8px;padding-top:8px;'
         + '">'
         + ICON_CLOCK + ' 練習 ' + esc(next.practice) + '</div>';
     }
     if (!cancelled){
-      h += '<div class="meta" style="border-top:1px solid rgba(255,255,255,.35);margin-top:8px;padding-top:8px">'
+      h += '<div class="meta" style="border-top:1px solid #eee;margin-top:8px;padding-top:8px">'
         + (next.practice ? ICON_CLOCK + ' 練習 ' + esc(next.practice) + '　|　' : '')
         + ICON_CLOUD + ' <span id="weather">天気を読み込み中…</span></div>';
       setTimeout(function(){ loadWeather(next.date); }, 0);
@@ -526,7 +528,7 @@ function homeHtml(){
     if (next.description){
       var desc = cleanDesc(next.description);
       if (desc)
-        h += '<details style="margin-top:10px;border-top:1px solid rgba(255,255,255,.35);padding-top:8px">'
+        h += '<details style="margin-top:10px;border-top:1px solid #eee;padding-top:8px">'
           + '<summary style="cursor:pointer;font-size:14px">Bandの詳細</summary>'
           + '<div style="font-size:14px;line-height:1.7;white-space:pre-wrap;margin-top:6px">'
           + esc(desc) + '</div></details>';
@@ -553,7 +555,7 @@ function homeHtml(){
           ? '<a href="https://www.google.com/maps/search/'
             + encodeURIComponent(it.place.indexOf('アーバン') === 0 ? '和光スポーツアイランド' : it.place)
             + '" target="_blank" rel="noopener" style="color:#2e7d32;text-decoration:none">'
-            + esc(it.place) + ' ' + ICON_PIN + '</a>' : '';
+            + esc(displayPlace(it.place)) + ' ' + ICON_PIN + '</a>' : '';
         var line2 = it.name !== '練習'
           ? esc(it.name) + (placeLink ? '・' + placeLink : '')
           : placeLink;
@@ -784,7 +786,7 @@ function recruitHtml(){
        + '<div class="datebadge"><div class="d">' + dd.getDate() + '</div>'
        + '<div class="w">' + '日月火水木金土'[dd.getDay()] + '</div></div>'
        + '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:bold">'
-       + esc(ev.place)
+       + esc(displayPlace(ev.place))
        + (ev.status==='実施済み' ? '（実施済み）' : '')
        + '</div><div class="meta">'
        + (ev.meetTime ? '集合 ' + esc(ev.meetTime) : '')
