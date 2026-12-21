@@ -796,11 +796,11 @@ function recruitHtml(){
        + '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:bold">'
        + esc(displayPlace(ev.place))
        + (ev.status==='実施済み' ? '（実施済み）' : '')
-       + '</div><div class="meta">'
+       + '</div><div class="meta" style="margin:2px 0 0">'
        + (ev.meetTime ? '集合 ' + esc(ev.meetTime) : '')
        + (ev.meetTime && ev.practiceTime ? '　' : '')
        + (ev.practiceTime ? kindLabel + ' ' + esc(ev.practiceTime) : '')
-       + '</div><div class="meta" style="margin-top:1px">'
+       + '</div><div class="meta" style="margin:1px 0 0">'
        + (pl && (pl.distance || pl.travel)
             ? esc(pl.distance) + (pl.distance && pl.travel ? '・' : '') + esc(pl.travel) + '・' : '')
        + (priceOf(ev.place) > 0 ? '往復' + priceOf(ev.place) + '円' : '近いため配車は無しです')
