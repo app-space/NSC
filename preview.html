@@ -286,25 +286,39 @@ function rideStatusHtml(ev){
     return '<div class="line" style="color:#c62828;font-weight:bold">この練習は中止です</div>';
   var offers = D.entries.filter(function(e){ return e.eventId===ev.id && e.type==='offer'; });
   var reqs = D.entries.filter(function(e){ return e.eventId===ev.id && e.type==='request'; });
-  if (!offers.length && !reqs.length)
-    return '<div class="meta">配車：まだ登録がありません</div>';
   var assignOf = {};
   D.assignments.forEach(function(a){ assignOf[a.requestId] = a.offerId; });
-  var offerById = {};
-  offers.forEach(function(o){ offerById[o.id] = o; });
   var offerSeats = offers.reduce(function(sum, o){ return sum + o.seats; }, 0);
   var reqSeats = reqs.reduce(function(sum, r){ return sum + r.seats; }, 0);
-  var assignedSeats = reqs.filter(function(r){ return assignOf[r.id]; })
-                          .reduce(function(sum, r){ return sum + r.seats; }, 0);
-  return '<div class="seats">'
-    + '<div><div style="color:#ef6c00">' + ICON_PEOPLE + '</div><div class="lab">乗りたい</div>'
-    + '<div class="num" style="color:#ef6c00">' + reqSeats + '席</div></div>'
-    + '<div><div style="color:#2e7d32">' + ICON_CAR_BIG + '</div><div class="lab">運転できます</div>'
-    + '<div class="num" style="color:#2e7d32">' + offerSeats + '席</div></div>'
-    + '<div><div style="color:#888"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6 3a2 2 0 0 1 2 2v8h9a2 2 0 0 1 2 2v2H8a2 2 0 0 1-2-2z"/></svg></div><div class="lab">空き</div>'
-    + '<div class="num" style="color:' + (offerSeats - reqSeats < 0 ? '#c62828' : '#555') + '">'
-    + (offerSeats - reqSeats) + '席</div></div>'
-    + '</div>'
+  var undecided = reqs.filter(function(r){ return !assignOf[r.id]; });
+  var undecidedSeats = undecided.reduce(function(sum, r){ return sum + r.seats; }, 0);
+  var assignedSeats = reqSeats - undecidedSeats;
+  var band;
+  if (!offers.length && !reqs.length)
+    band = '<div class="statusband none">配車：まだ登録がありません</div>';
+  else if (undecidedSeats > Math.max(0, offerSeats - assignedSeats))
+    band = '<div class="statusband warn">配車：あと'
+      + (undecidedSeats - Math.max(0, offerSeats - assignedSeats)) + '席必要です</div>';
+  else if (undecided.length)
+    band = '<div class="statusband warn">配車：未決定の家庭があります</div>';
+  else if (reqs.length)
+    band = '<div class="statusband ok">配車：✓ 全員乗れます</div>';
+  else
+    band = '<div class="statusband ok">配車：席に空きがあります</div>';
+  var lines = '';
+  if (reqs.length && !undecided.length){
+    lines = offers.map(function(o){
+      var riders = reqs.filter(function(r){ return assignOf[r.id] === o.id; });
+      if (!riders.length) return '';
+      return '<div class="driverline">' + ICON_CAR + ' ' + esc(shortFam(o.family))
+        + ' ← ' + riders.map(function(r){ return esc(shortFam(r.family)); }).join('、') + '</div>';
+    }).join('');
+  }
+  return band
+    + (offers.length || reqs.length
+        ? '<div class="meta" style="margin-top:6px">乗りたい' + reqSeats + '席・運転できます'
+          + offerSeats + '席・空き' + (offerSeats - reqSeats) + '席</div>' : '')
+    + lines
     + '<div class="btns"><button class="plain" onclick="showTab(\'recruit\')">配車を入力する</button></div>';
 }
 function loadWeather(date){
