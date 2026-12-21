@@ -798,7 +798,7 @@ function recruitHtml(){
        + ((ev.meetTime || ev.practiceTime) ? '　' : '')
        + (priceOf(ev.place) > 0 ? '往復' + priceOf(ev.place) + '円' : '近いため配車は無しです')
        + (pl && (pl.distance || pl.travel)
-            ? '　赤塚小から' + esc(pl.distance)
+            ? '　' + esc(pl.distance)
               + (pl.distance && pl.travel ? '・' : '') + esc(pl.travel) : '')
        + '</div>'
        + '</div></div>'
@@ -857,7 +857,7 @@ function recruitHtml(){
          + 'padding:7px 20px;font-weight:bold;font-size:14px">'
          + '<svg width="15" height="15" viewBox="0 0 24 24" fill="#2e7d32" style="vertical-align:-2px"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8zM19 15l.9 3.1L23 19l-3.1.9L19 23l-.9-3.1L15 19l3.1-.9z"/></svg> '
          + 'おすすめ割り当て</button>'
-         + '<div style="font-size:11px;color:#999;margin-top:3px">過去の組み合わせと運転の負担から自動で振り分けます</div></div>';
+         + '</div>';
     if (undecided.length)
       h += '<div style="background:#fff4e8;border-radius:12px;padding:6px 12px;margin:8px 0">';
     undecided.forEach(function(r){
