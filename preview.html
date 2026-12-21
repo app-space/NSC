@@ -493,6 +493,11 @@ function cleanDesc(d){
   return String(d || '').replace(/出席状況はBandで確認可能です。?/g, '')
     .replace(/\(小山コーチ 登録\)/g, '').trim();
 }
+function daysUntilLabel(date){
+  var today = new Date(); today.setHours(0,0,0,0);
+  var diff = Math.round((new Date(date + 'T00:00:00') - today) / 86400000);
+  return diff === 0 ? '今日' : diff === 1 ? '明日' : 'あと' + diff + '日';
+}
 function homeHtml(){
   var items = mergedSchedule();
   var next = items.length ? items[0] : null;
@@ -509,23 +514,31 @@ function homeHtml(){
       + (cancelled ? '<div style="background:#c62828;color:#fff;text-align:center;'
           + 'font-size:20px;font-weight:bold;letter-spacing:.3em;padding:8px 0 8px .3em">中止</div>' : '')
       + '<div class="next-top' + ((next.kind === '試合' || location.search.indexOf('match') >= 0) ? ' match' : '')
-      + '" style="padding-bottom:' + (next.description && cleanDesc(next.description) ? '16' : '8') + 'px"><h2>次の予定</h2>';
-    h += '<div style="font-size:19px;font-weight:bold">'
-      + fmtDate(next.date) + (next.time ? ' ' + esc(next.time) + '集合' : '') + '</div>'
-      + (next.place ? '<div style="font-size:19px;font-weight:bold;margin-top:2px"><a href="https://www.google.com/maps/search/'
+      + '" style="padding-bottom:' + (next.description && cleanDesc(next.description) ? '16' : '8') + 'px">'
+      + '<h2 style="display:flex;justify-content:space-between;align-items:center"><span>次の予定</span>'
+      + '<span style="font-size:13px;font-weight:normal">' + daysUntilLabel(next.date) + '</span></h2>';
+    var ndd = new Date(next.date + 'T00:00:00');
+    h += '<div style="display:flex;gap:14px;align-items:center">'
+      + '<div class="datebadge" style="width:58px;padding:8px 0 6px"><div class="d" style="font-size:26px">'
+      + ndd.getDate() + '</div><div class="w">' + '日月火水木金土'[ndd.getDay()] + '曜日</div></div>'
+      + '<div style="flex:1;min-width:0">'
+      + (next.place ? '<div style="font-size:18px;font-weight:bold"><a href="https://www.google.com/maps/search/'
           + encodeURIComponent(next.place.indexOf('アーバン') === 0 ? '和光スポーツアイランド' : next.place)
           + '" target="_blank" rel="noopener" style="color:#2e7d32;text-decoration:none">'
           + esc(displayPlace(next.place)) + ' ' + ICON_PIN + '</a></div>' : '')
-      + (next.name && next.name !== '練習' ? '<div class="meta">' + esc(next.name) + '</div>' : '')
-      + '';
+      + '<div class="meta" style="margin:3px 0 0">'
+      + (next.time ? esc(next.time) + '集合' : '')
+      + (next.practice ? '・' + (next.kind === '試合' ? '試合' : '練習') + esc(next.practice) : '')
+      + '</div>'
+      + (next.name && next.name !== '練習' ? '<div class="meta" style="margin:1px 0 0">' + esc(next.name) + '</div>' : '')
+      + '</div></div>';
     if (cancelled && next.practice){
       h += '<div class="meta" style="border-top:1px solid #eee;margin-top:8px;padding-top:8px;'
         + '">'
         + ICON_CLOCK + ' 練習 ' + esc(next.practice) + '</div>';
     }
     if (!cancelled){
-      h += '<div class="meta" style="border-top:1px solid #eee;margin-top:8px;padding-top:8px">'
-        + (next.practice ? ICON_CLOCK + ' 練習 ' + esc(next.practice) + '　|　' : '')
+      h += '<div class="meta" style="border-top:1px solid #eee;margin-top:10px;padding-top:8px">'
         + ICON_CLOUD + ' <span id="weather">天気を読み込み中…</span></div>';
       setTimeout(function(){ loadWeather(next.date); }, 0);
     }
