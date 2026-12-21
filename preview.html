@@ -168,7 +168,7 @@ var ICON_CLOCK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" st
 var ICON_CLOUD = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px"><path d="M7 18h10a4 4 0 0 0 .8-7.9A6 6 0 0 0 6.2 8.6 4.5 4.5 0 0 0 7 18z"/></svg>';
 var ICON_PEOPLE = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 19.5c.6-3.2 3.2-5 6.5-5s5.9 1.8 6.5 5z"/><circle cx="16.8" cy="9" r="2.6"/><path d="M16.2 14.6c2.7.2 4.7 1.9 5.3 4.9h-4.2c-.3-2-1-3.6-1.1-4.9z"/></svg>';
 var ICON_PEOPLE_SMALL = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-2px"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 19.5c.6-3.2 3.2-5 6.5-5s5.9 1.8 6.5 5z"/><circle cx="16.8" cy="9" r="2.6"/><path d="M16.2 14.6c2.7.2 4.7 1.9 5.3 4.9h-4.2c-.3-2-1-3.6-1.1-4.9z"/></svg>';
-var ICON_CAR_BIG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11a3 3 0 0 1 2 2.8V17a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-1H6v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3.2A3 3 0 0 1 5 11zm2.2 0h9.6l-1-3H8.2l-1 3zM7 15.2a1.3 1.3 0 1 0 0-2.6 1.3 1.3 0 0 0 0 2.6zm10 0a1.3 1.3 0 1 0 0-2.6 1.3 1.3 0 0 0 0 2.6z"/></svg>';
+var ICON_CAR_BIG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M4 17v-4.5c0-.8.5-1.5 1.2-1.8L6.6 6.9C6.9 5.9 7.8 5.2 8.9 5.2h6.2c1.1 0 2 .7 2.3 1.7l1.4 3.8c.7.3 1.2 1 1.2 1.8V17a1.8 1.8 0 0 1-1.8 1.8h-.9a1.8 1.8 0 0 1-1.8-1.8H8.5a1.8 1.8 0 0 1-1.8 1.8h-.9A1.8 1.8 0 0 1 4 17zm3.4-6.3h9.2l-1-2.9c-.1-.4-.5-.6-.9-.6H9.3c-.4 0-.8.2-.9.6l-1 2.9zM6.8 15.4a1.3 1.3 0 1 0 0-2.6 1.3 1.3 0 0 0 0 2.6zm10.4 0a1.3 1.3 0 1 0 0-2.6 1.3 1.3 0 0 0 0 2.6z"/></svg>';
 
 function esc(s){ return String(s).replace(/[&<>"']/g, function(c){
   return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -311,7 +311,7 @@ function rideStatusHtml(ev){
     lines = offers.map(function(o){
       var riders = reqs.filter(function(r){ return assignOf[r.id] === o.id; });
       if (!riders.length) return '';
-      return '<div class="driverline">' + ICON_CAR + ' ' + esc(shortFam(o.family))
+      return '<div class="driverline"><span style="color:#2e7d32">' + ICON_CAR + '</span> ' + esc(shortFam(o.family))
         + ' ← ' + riders.map(function(r){ return esc(shortFam(r.family)); }).join('、') + '</div>';
     }).join('');
   }
@@ -831,7 +831,7 @@ function recruitHtml(){
       for (var i=0;i<o.seats;i++)
         dots += '<span style="display:inline-block;width:11px;height:11px;border-radius:50%;margin-left:4px;vertical-align:-1px;'
               + (i<used ? 'background:#2e7d32' : 'border:1.5px solid #bbb;background:#fff') + '"></span>';
-      h += '<div class="driverline"><div class="row"><span>' + ICON_CAR + ' ' + esc(shortFam(o.family))
+      h += '<div class="driverline"><div class="row"><span><span style="color:#2e7d32">' + ICON_CAR + '</span> ' + esc(shortFam(o.family))
          + '（空き' + left + '席・' + esc(o.leg) + '）' + dots + '</span>'
          + (ev.status==='調整中' && (!myFamily() || myFamily()===o.family)
               ? '<button class="cancel" onclick="delEntry(' + o.id + ')">取消</button>' : '')
