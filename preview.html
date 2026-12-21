@@ -71,10 +71,10 @@
   .datebadge .d { font-size: 20px; font-weight: bold; line-height: 1.1; }
   .datebadge .w { font-size: 11px; color: #2e7d32; }
   .statusband { border-radius: 10px; padding: 8px 12px; font-weight: bold; font-size: 15px; line-height: 1.4; margin: 10px 0 4px; }
-  .statusband.ok { background: #2e7d32; color: #fff; }
-  .statusband.warn { background: #ef6c00; color: #fff; }
-  .statusband.none { background: #9e9e9e; color: #fff; }
-  .statusband.cancel { background: #c62828; color: #fff; }
+  .statusband.ok { background: #e2f0e2; color: #1b7a43; }
+  .statusband.warn { background: #fdebd7; color: #e65100; }
+  .statusband.none { background: #f2f2f2; color: #888; }
+  .statusband.cancel { background: #f9dede; color: #c62828; }
   .kindpill { display: inline-block; border-radius: 6px; padding: 0 7px;
               font-size: 12px; font-weight: bold; margin-right: 6px; }
   .meta { font-size: 12px; color: #888; margin-bottom: 8px; }
@@ -757,17 +757,17 @@ function aboutHtml(){
 }
 
 function statusInfo(ev, offers, reqs, assignOf){
-  if (ev.status === '中止') return ['#c62828', '中止'];
+  if (ev.status === '中止') return ['#f9dede', '中止', '#c62828'];
   if (!(priceOf(ev.place) > 0) || ev.status !== '調整中') return null;
   var offerSeats = offers.reduce(function(a,o){return a+o.seats;},0);
   var assigned = reqs.filter(function(r){return assignOf[r.id];}).reduce(function(a,r){return a+r.seats;},0);
   var undecided = reqs.reduce(function(a,r){return a+r.seats;},0) - assigned;
-  if (!offers.length && !reqs.length) return ['#9e9e9e', 'まだ登録がありません'];
+  if (!offers.length && !reqs.length) return ['#f2f2f2', 'まだ登録がありません', '#888'];
   if (undecided > Math.max(0, offerSeats - assigned))
-    return ['#ef6c00', 'あと' + (undecided - Math.max(0, offerSeats - assigned)) + '席必要です'];
-  if (undecided > 0) return ['#ef6c00', '未決定の家庭があります'];
-  if (reqs.length) return ['#2e7d32', '✓ 全員乗れます'];
-  return ['#2e7d32', '席に空きがあります'];
+    return ['#fdebd7', 'あと' + (undecided - Math.max(0, offerSeats - assigned)) + '席必要です', '#e65100'];
+  if (undecided > 0) return ['#fdebd7', '未決定の家庭があります', '#e65100'];
+  if (reqs.length) return ['#e2f0e2', '✓ 全員乗れます', '#1b7a43'];
+  return ['#e2f0e2', '席に空きがあります', '#1b7a43'];
 }
 function statusBandHtml(ev, offers, reqs, assignOf){
   var offerSeats = offers.reduce(function(sum, o){ return sum + o.seats; }, 0);
@@ -832,7 +832,7 @@ function recruitHtml(){
       if (e.date === ev.date && bandKind(e) === '試合') kindLabel = '試合';
     });
     h += '<div class="card">'
-       + (si ? '<div style="background:' + si[0] + ';color:#fff;font-weight:bold;font-size:14px;'
+       + (si ? '<div style="background:' + si[0] + ';color:' + (si[2] || '#fff') + ';font-weight:bold;font-size:14px;'
              + 'margin:-18px -18px 12px;padding:7px 18px;border-radius:18px 18px 0 0'
              + (ev.status==='中止' ? ';letter-spacing:.3em' : '') + '">' + si[1] + '</div>' : '') + '<div style="display:flex;gap:12px;align-items:center">'
        + '<div class="datebadge"><div class="d">' + dd.getDate() + '</div>'
