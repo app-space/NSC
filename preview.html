@@ -201,7 +201,7 @@ function priceOf(place){
   return y;
 }
 function displayPlace(place){
-  return String(place || '').replace(/アーバン[AB]/g, '和光スポーツアイランド');
+  return String(place || '').replace(/和光スポーツアイランド/g, 'アーバンB');
 }
 function myFamily(){
   try { return localStorage.getItem('soccer_myFamily') || ''; } catch(e){ return ''; }
