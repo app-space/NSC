@@ -595,6 +595,11 @@ function homeHtml(){
             + encodeURIComponent(it.place.indexOf('アーバン') === 0 ? '和光スポーツアイランド' : it.place)
             + '" target="_blank" rel="noopener" style="color:#222;text-decoration:none;font-weight:bold">'
             + esc(displayPlace(it.place)) + ' ' + ICON_PIN + '</a>' : '';
+        var placeLinkGrey = it.place
+          ? '<a href="https://www.google.com/maps/search/'
+            + encodeURIComponent(it.place.indexOf('アーバン') === 0 ? '和光スポーツアイランド' : it.place)
+            + '" target="_blank" rel="noopener" style="color:#777;text-decoration:none">'
+            + esc(displayPlace(it.place)) + ' ' + ICON_PIN + '</a>' : '';
         var line2 = it.name !== '練習'
           ? esc(it.name) + (placeLink ? '・' + placeLink : '')
           : placeLink;
@@ -612,7 +617,7 @@ function homeHtml(){
           + '<div style="color:#777;font-size:13px">'
           + (it.time ? esc(it.time) + '集合' : '')
           + (it.practice ? '・' + type + esc(it.practice) : '')
-          + (type === '試合' && placeLink ? '・' + placeLink : '')
+          + (type === '試合' && placeLinkGrey ? '・' + placeLinkGrey : '')
           + '</div>'
           + '</div>'
           + (it.ev && priceOf(it.ev.place) > 0 && !itCancelled
