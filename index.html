@@ -159,7 +159,7 @@ var google = { script: { get run(){
 }}};
 </script>
 <script>
-var D = null, tab = 'home';
+var D = null, tab = ['home','recruit','settle','video','past'].indexOf(location.hash.slice(1)) >= 0 ? location.hash.slice(1) : 'home';
 var WD = ['日','月','火','水','木','金','土'];
 var ICON_CAR = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-2px"><path d="M4 17v-4.5c0-.8.5-1.5 1.2-1.8L6.6 6.9C6.9 5.9 7.8 5.2 8.9 5.2h6.2c1.1 0 2 .7 2.3 1.7l1.4 3.8c.7.3 1.2 1 1.2 1.8V17a1.8 1.8 0 0 1-1.8 1.8h-.9a1.8 1.8 0 0 1-1.8-1.8H8.5a1.8 1.8 0 0 1-1.8 1.8h-.9A1.8 1.8 0 0 1 4 17zm3.4-6.3h9.2l-1-2.9c-.1-.4-.5-.6-.9-.6H9.3c-.4 0-.8.2-.9.6l-1 2.9zM6.8 15.4a1.3 1.3 0 1 0 0-2.6 1.3 1.3 0 0 0 0 2.6zm10.4 0a1.3 1.3 0 1 0 0-2.6 1.3 1.3 0 0 0 0 2.6z"/></svg>';
 var ICON_PIN = '<span style="color:#2e7d32"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-1px"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg></span>';
@@ -217,7 +217,7 @@ function showTab(t){ tab = t; window.scrollTo(0, 0);
   render();
 }
 function hardReload(){
-  location.href = location.pathname + '?v=' + Date.now();
+  location.href = location.pathname + '?v=' + Date.now() + '#' + tab;
 }
 // 下に引っ張って更新（ホーム画面アプリ用）
 var pullStartY = null, pullDist = 0;
