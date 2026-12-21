@@ -207,7 +207,7 @@ function displayPlace(place){
 function myFamily(){
   try { return localStorage.getItem('soccer_myFamily') || ''; } catch(e){ return ''; }
 }
-function showTab(t){ tab = t;
+function showTab(t){ tab = t; window.scrollTo(0, 0);
   document.getElementById('tabHome').className = t==='home' ? 'on' : '';
   document.getElementById('tabRide').className = (t==='recruit'||t==='settle') ? 'on' : '';
   document.getElementById('tabVideo').className = t==='video' ? 'on' : '';
