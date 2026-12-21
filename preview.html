@@ -484,6 +484,7 @@ function pastRowsHtml(){
       + '</div>'
       + '<div style="color:#777;font-size:13px">'
       + (e.time ? esc(e.time) + '集合' : '')
+      + (e.endTime ? '・' + type + esc(e.time) + '〜' + esc(e.endTime) : '')
       + (type === '試合' && place
           ? '・<a href="https://www.google.com/maps/search/'
             + encodeURIComponent(place.indexOf('アーバン') === 0 ? '和光スポーツアイランド' : place)
