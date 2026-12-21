@@ -40,7 +40,7 @@
   .tabs button.on { background: #fff; color: #111; font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
   .card { background:#fff; border: none; border-radius: 18px; padding: 18px; margin-bottom: 12px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
   .card h2 { font-size: 15px; margin: 0 0 2px; }
-  .card.next { padding: 0; overflow: hidden; }
+  .card.next { padding: 0; overflow: hidden; box-shadow: 0 10px 28px rgba(20,83,45,.20), 0 2px 6px rgba(0,0,0,.08); border: 1px solid rgba(46,125,50,.25); }
   .next { position: relative; overflow: hidden; }
   .stamp { position: absolute; right: 14px; top: 34px; transform: rotate(-10deg);
     border: 4px solid #c62828; color: #c62828; background: rgba(255,255,255,.88);
@@ -524,13 +524,19 @@ function homeHtml(){
       + '<div style="flex:1;min-width:0">'
       + '<div><span class="kindpill" style="background:' + (next.kind === '試合' ? '#fdebd7' : '#e2f0e2')
       + ';color:' + kindColor(next.kind) + '">' + next.kind + '</span> '
-      + '<span style="font-size:17px;font-weight:bold">'
-      + (next.time ? esc(next.time) + '集合' : '') + '</span></div>'
+      + (next.kind === '試合' && next.name && next.name !== '練習'
+          ? '<span style="font-size:18px;font-weight:bold">' + esc(next.name) + '</span>'
+          : (next.place
+              ? '<a href="https://www.google.com/maps/search/'
+                + encodeURIComponent(next.place.indexOf('アーバン') === 0 ? '和光スポーツアイランド' : next.place)
+                + '" target="_blank" rel="noopener" style="color:#2e7d32;text-decoration:none;font-size:18px;font-weight:bold">'
+                + esc(displayPlace(next.place)) + ' ' + ICON_PIN + '</a>' : ''))
+      + '</div>'
       + '<div class="meta" style="margin:3px 0 0">'
-      + (next.kind === '試合' && next.name && next.name !== '練習' ? esc(next.name) + '・'
-          : (next.practice ? next.kind + esc(next.practice) + '・' : ''))
-      + (next.place
-          ? '<a href="https://www.google.com/maps/search/'
+      + (next.time ? esc(next.time) + '集合' : '')
+      + (next.practice ? '・' + next.kind + esc(next.practice) : '')
+      + (next.kind === '試合' && next.place
+          ? '・<a href="https://www.google.com/maps/search/'
             + encodeURIComponent(next.place.indexOf('アーバン') === 0 ? '和光スポーツアイランド' : next.place)
             + '" target="_blank" rel="noopener" style="color:#2e7d32;text-decoration:none">'
             + esc(displayPlace(next.place)) + ' ' + ICON_PIN + '</a>' : '')
@@ -587,11 +593,15 @@ function homeHtml(){
           + '<div class="datebadge"><div class="d">' + dd.getDate() + '</div>'
           + '<div class="w">' + '日月火水木金土'[dd.getDay()] + '</div></div>'
           + '<div style="flex:1;min-width:0">'
-          + '<div><span class="kindpill" style="background:' + pillBg + ';color:' + pillFg + '">' + esc(label) + '</span>'
-          + '<b>' + (it.time ? esc(it.time) + '集合' : '') + '</b>'
+          + '<div><span class="kindpill" style="background:' + pillBg + ';color:' + pillFg + '">' + esc(label) + '</span> '
+          + (type === '試合' && it.name && it.name !== '練習'
+              ? '<b>' + esc(it.name) + '</b>' : placeLink)
           + (itCancelled ? ' <span style="color:#c62828;font-weight:bold">中止</span>' : '') + '</div>'
           + '<div style="color:#777;font-size:13px">'
-          + (it.practice ? type + esc(it.practice) + (line2 ? '・' : '') : '') + line2 + '</div>'
+          + (it.time ? esc(it.time) + '集合' : '')
+          + (it.practice ? '・' + type + esc(it.practice) : '')
+          + (type === '試合' && placeLink ? '・' + placeLink : '')
+          + '</div>'
           + '</div>'
           + (it.ev && priceOf(it.ev.place) > 0 && !itCancelled
               ? '<span style="color:#2e7d32">' + ICON_CAR + '</span>' : '')
@@ -811,7 +821,10 @@ function recruitHtml(){
        + '<div class="datebadge"><div class="d">' + dd.getDate() + '</div>'
        + '<div class="w">' + '日月火水木金土'[dd.getDay()] + '</div></div>'
        + '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:bold">'
-       + esc(displayPlace(ev.place))
+       + '<a href="https://www.google.com/maps/search/'
+       + encodeURIComponent(ev.place.indexOf('アーバン') === 0 || ev.place.indexOf('和光') === 0 ? '和光スポーツアイランド' : ev.place)
+       + '" target="_blank" rel="noopener" style="color:#2e7d32;text-decoration:none">'
+       + esc(displayPlace(ev.place)) + ' ' + ICON_PIN + '</a>'
        + (ev.status==='実施済み' ? '（実施済み）' : '')
        + '</div><div class="meta" style="margin:2px 0 0">'
        + (ev.meetTime ? '集合 ' + esc(ev.meetTime) : '')
