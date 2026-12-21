@@ -222,7 +222,7 @@ function hardReload(){
 // 下に引っ張って更新（ホーム画面アプリ用）
 var pullStartY = null, pullDist = 0;
 document.addEventListener('touchstart', function(e){
-  pullStartY = (window.scrollY <= 0) ? e.touches[0].clientY : null;
+  pullStartY = (window.scrollY <= 0 && !window.showAbout) ? e.touches[0].clientY : null;
   pullDist = 0;
 }, {passive:true});
 document.addEventListener('touchmove', function(e){
