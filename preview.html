@@ -53,7 +53,7 @@
   .next-top h2 { display: block; margin: 0 -16px 12px; padding: 8px 16px; background: #2e7d32; color: #fff; font-size: 15px; }
   .next-top .meta { color: #777; }
   .next-top a { color: #2e7d32 !important; }
-  .next-ride { padding: 12px 16px 16px; background: #eef7f0; }
+  .next-ride { padding: 4px 16px 16px; background: #fff; border-top: 1px solid #eee; }
   .next-ride h3 { margin: 0 0 6px; font-size: 14px; color: #14532d; }
   .next-ride .plain { background: #fff; color: #14532d; border: 1.5px solid #1b7a43 !important; }
   .btns button .en { display: block; font-size: 19px; font-weight: bold; letter-spacing: .06em; }
@@ -292,17 +292,6 @@ function rideStatusHtml(ev){
   D.assignments.forEach(function(a){ assignOf[a.requestId] = a.offerId; });
   var offerById = {};
   offers.forEach(function(o){ offerById[o.id] = o; });
-  var lines = offers.map(function(o){
-    var riders = reqs.filter(function(r){ return assignOf[r.id] === o.id; });
-    var used = riders.reduce(function(sum, r){ return sum + r.seats; }, 0);
-    return '<div class="driverline">' + ICON_CAR + ' ' + esc(shortFam(o.family)) + '（残り' + Math.max(0, o.seats - used) + '席）'
-      + (riders.length ? ' ← ' + riders.map(function(r){ return esc(shortFam(r.family)); }).join('、') : '')
-      + '</div>';
-  }).join('');
-  var undecided = reqs.filter(function(r){ return !assignOf[r.id]; });
-  if (undecided.length)
-    lines += '<div class="line" style="color:#ef6c00">未決定：'
-      + undecided.map(function(r){ return esc(shortFam(r.family)); }).join('、') + '</div>';
   var offerSeats = offers.reduce(function(sum, o){ return sum + o.seats; }, 0);
   var reqSeats = reqs.reduce(function(sum, r){ return sum + r.seats; }, 0);
   var assignedSeats = reqs.filter(function(r){ return assignOf[r.id]; })
@@ -316,7 +305,6 @@ function rideStatusHtml(ev){
     + '<div class="num" style="color:' + (offerSeats - reqSeats < 0 ? '#c62828' : '#555') + '">'
     + (offerSeats - reqSeats) + '席</div></div>'
     + '</div>'
-    + lines
     + '<div class="btns"><button class="plain" onclick="showTab(\'recruit\')">配車を入力する</button></div>';
 }
 function loadWeather(date){
