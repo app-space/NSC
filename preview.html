@@ -524,17 +524,16 @@ function homeHtml(){
       + '<div style="flex:1;min-width:0">'
       + '<div><span class="kindpill" style="background:' + (next.kind === '試合' ? '#fdebd7' : '#e2f0e2')
       + ';color:' + kindColor(next.kind) + '">' + next.kind + '</span> '
-      + '<span style="font-size:18px;font-weight:bold">'
-      + esc(next.kind === '試合' && next.name && next.name !== '練習' ? next.name : displayPlace(next.place))
-      + '</span></div>'
+      + '<span style="font-size:17px;font-weight:bold">'
+      + (next.time ? esc(next.time) + '集合' : '') + '</span></div>'
       + '<div class="meta" style="margin:3px 0 0">'
-      + (next.kind === '試合' && next.place
+      + (next.kind === '試合' && next.name && next.name !== '練習' ? esc(next.name) + '・'
+          : (next.practice ? next.kind + esc(next.practice) + '・' : ''))
+      + (next.place
           ? '<a href="https://www.google.com/maps/search/'
             + encodeURIComponent(next.place.indexOf('アーバン') === 0 ? '和光スポーツアイランド' : next.place)
             + '" target="_blank" rel="noopener" style="color:#2e7d32;text-decoration:none">'
-            + esc(displayPlace(next.place)) + ' ' + ICON_PIN + '</a>・' : '')
-      + (next.time ? esc(next.time) + '集合' : '')
-      + (next.practice ? '・' + next.kind + esc(next.practice) : '')
+            + esc(displayPlace(next.place)) + ' ' + ICON_PIN + '</a>' : '')
       + '</div>'
       + '</div></div>';
     if (cancelled && next.practice){
