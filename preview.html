@@ -537,7 +537,7 @@ function homeHtml(){
     }
     h += '</div>';
     if (!cancelled && ev)
-      h += '<div class="next-ride"><h3>配車</h3>' + rideStatusHtml(ev) + '</div>';
+      h += '<div class="next-ride">' + rideStatusHtml(ev) + '</div>';
     h += '</div>';
     var rest = items.slice(1);
     if (rest.length){
