@@ -40,21 +40,20 @@
   .tabs button.on { background: #fff; color: #111; font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
   .card { background:#fff; border: none; border-radius: 18px; padding: 18px; margin-bottom: 12px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
   .card h2 { font-size: 15px; margin: 0 0 2px; }
-  .card.next { padding: 0; overflow: hidden; }
+  .card.next { padding: 0; overflow: hidden; margin-bottom: 28px; }
   .next { position: relative; overflow: hidden; }
   .stamp { position: absolute; right: 14px; top: 34px; transform: rotate(-10deg);
     border: 4px solid #c62828; color: #c62828; background: rgba(255,255,255,.88);
     font-size: 34px; font-weight: bold; letter-spacing: .12em; padding: 2px 14px 4px 18px;
     border-radius: 10px; z-index: 2; }
-  .next-top { background: linear-gradient(135deg, #14532d, #1b7a43); color: #fff; padding: 16px; }
+  .next-top { background: #fff; color: #222; padding: 0 16px 16px; }
   .next-top.match { background:
       repeating-linear-gradient(115deg, rgba(255,255,255,.10) 0 26px, rgba(255,255,255,0) 26px 58px),
       linear-gradient(135deg, #14532d, #1b7a43); }
-  .next-top h2 { display: inline-block; border: 1px solid rgba(255,255,255,.55);
-                  border-radius: 999px; padding: 2px 10px; font-size: 12px; margin-bottom: 8px; }
-  .next-top .meta { color: rgba(255,255,255,.85); }
-  .next-top a { color: #fff !important; }
-  .next-ride { padding: 12px 16px 16px; background: #eef7f0; }
+  .next-top h2 { display: block; margin: 0 -16px 12px; padding: 8px 16px; background: #2e7d32; color: #fff; font-size: 15px; }
+  .next-top .meta { color: #777; }
+  .next-ride { padding: 0 16px 16px; background: #fff; }
+  .next-ride .statusband { margin: 0 -16px 10px; border-radius: 0; padding: 8px 16px; }
   .next-ride h3 { margin: 0 0 6px; font-size: 14px; color: #14532d; }
   .next-ride .plain { background: #fff; color: #14532d; border: 1.5px solid #1b7a43 !important; }
   .btns button .en { display: block; font-size: 19px; font-weight: bold; letter-spacing: .06em; }
@@ -63,7 +62,7 @@
   .seats > div { flex: 1; }
   .seats > div + div { border-left: 1px solid #e5e5e5; }
   .seats .lab { font-size: 13px; color: #333; }
-  .seats .num { font-size: 26px; font-weight: bold; line-height: 1.15; }
+  .seats .num { font-size: 18px; font-weight: bold; line-height: 1.15; }
   .driverline { background: #f2f5f2; border-radius: 10px; padding: 8px 12px; margin: 6px 0; }
   .schedrow { display: flex; gap: 12px; align-items: center;
               border-bottom: 1px solid #f0f0f0; padding: 8px 0; }
@@ -72,10 +71,10 @@
   .datebadge .d { font-size: 20px; font-weight: bold; line-height: 1.1; }
   .datebadge .w { font-size: 11px; color: #2e7d32; }
   .statusband { border-radius: 10px; padding: 8px 12px; font-weight: bold; font-size: 15px; line-height: 1.4; margin: 10px 0 4px; }
-  .statusband.ok { background: #e2f0e2; color: #1b7a43; }
-  .statusband.warn { background: #fdebd7; color: #e65100; }
-  .statusband.none { background: #f2f2f2; color: #888; }
-  .statusband.cancel { background: #f9dede; color: #c62828; }
+  .statusband.ok { background: #2e7d32; color: #fff; }
+  .statusband.warn { background: #ef6c00; color: #fff; }
+  .statusband.none { background: #9e9e9e; color: #fff; }
+  .statusband.cancel { background: #c62828; color: #fff; }
   .kindpill { display: inline-block; border-radius: 6px; padding: 0 7px;
               font-size: 12px; font-weight: bold; margin-right: 6px; }
   .meta { font-size: 12px; color: #888; margin-bottom: 8px; }
@@ -163,12 +162,12 @@ var google = { script: { get run(){
 var D = null, tab = 'home';
 var WD = ['日','月','火','水','木','金','土'];
 var ICON_CAR = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-2px"><path d="M4 17v-4.5c0-.8.5-1.5 1.2-1.8L6.6 6.9C6.9 5.9 7.8 5.2 8.9 5.2h6.2c1.1 0 2 .7 2.3 1.7l1.4 3.8c.7.3 1.2 1 1.2 1.8V17a1.8 1.8 0 0 1-1.8 1.8h-.9a1.8 1.8 0 0 1-1.8-1.8H8.5a1.8 1.8 0 0 1-1.8 1.8h-.9A1.8 1.8 0 0 1 4 17zm3.4-6.3h9.2l-1-2.9c-.1-.4-.5-.6-.9-.6H9.3c-.4 0-.8.2-.9.6l-1 2.9zM6.8 15.4a1.3 1.3 0 1 0 0-2.6 1.3 1.3 0 0 0 0 2.6zm10.4 0a1.3 1.3 0 1 0 0-2.6 1.3 1.3 0 0 0 0 2.6z"/></svg>';
-var ICON_PIN = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-1px"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>';
+var ICON_PIN = '<span style="color:#2e7d32"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-1px"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg></span>';
 var ICON_CLOCK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>';
 var ICON_CLOUD = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px"><path d="M7 18h10a4 4 0 0 0 .8-7.9A6 6 0 0 0 6.2 8.6 4.5 4.5 0 0 0 7 18z"/></svg>';
 var ICON_PEOPLE = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 19.5c.6-3.2 3.2-5 6.5-5s5.9 1.8 6.5 5z"/><circle cx="16.8" cy="9" r="2.6"/><path d="M16.2 14.6c2.7.2 4.7 1.9 5.3 4.9h-4.2c-.3-2-1-3.6-1.1-4.9z"/></svg>';
 var ICON_PEOPLE_SMALL = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-2px"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 19.5c.6-3.2 3.2-5 6.5-5s5.9 1.8 6.5 5z"/><circle cx="16.8" cy="9" r="2.6"/><path d="M16.2 14.6c2.7.2 4.7 1.9 5.3 4.9h-4.2c-.3-2-1-3.6-1.1-4.9z"/></svg>';
-var ICON_CAR_BIG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11a3 3 0 0 1 2 2.8V17a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-1H6v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3.2A3 3 0 0 1 5 11zm2.2 0h9.6l-1-3H8.2l-1 3zM7 15.2a1.3 1.3 0 1 0 0-2.6 1.3 1.3 0 0 0 0 2.6zm10 0a1.3 1.3 0 1 0 0-2.6 1.3 1.3 0 0 0 0 2.6z"/></svg>';
+var ICON_CAR_BIG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M4 17v-4.5c0-.8.5-1.5 1.2-1.8L6.6 6.9C6.9 5.9 7.8 5.2 8.9 5.2h6.2c1.1 0 2 .7 2.3 1.7l1.4 3.8c.7.3 1.2 1 1.2 1.8V17a1.8 1.8 0 0 1-1.8 1.8h-.9a1.8 1.8 0 0 1-1.8-1.8H8.5a1.8 1.8 0 0 1-1.8 1.8h-.9A1.8 1.8 0 0 1 4 17zm3.4-6.3h9.2l-1-2.9c-.1-.4-.5-.6-.9-.6H9.3c-.4 0-.8.2-.9.6l-1 2.9zM6.8 15.4a1.3 1.3 0 1 0 0-2.6 1.3 1.3 0 0 0 0 2.6zm10.4 0a1.3 1.3 0 1 0 0-2.6 1.3 1.3 0 0 0 0 2.6z"/></svg>';
 
 function esc(s){ return String(s).replace(/[&<>"']/g, function(c){
   return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -201,10 +200,13 @@ function priceOf(place){
   D.places.forEach(function(p){ if (p.name === place) y = p.yen; });
   return y;
 }
+function displayPlace(place){
+  return String(place || '').replace(/和光スポーツアイランド/g, 'アーバンB');
+}
 function myFamily(){
   try { return localStorage.getItem('soccer_myFamily') || ''; } catch(e){ return ''; }
 }
-function showTab(t){ tab = t;
+function showTab(t){ tab = t; window.scrollTo(0, 0);
   document.getElementById('tabHome').className = t==='home' ? 'on' : '';
   document.getElementById('tabRide').className = (t==='recruit'||t==='settle') ? 'on' : '';
   document.getElementById('tabVideo').className = t==='video' ? 'on' : '';
@@ -284,36 +286,38 @@ function rideStatusHtml(ev){
     return '<div class="line" style="color:#c62828;font-weight:bold">この練習は中止です</div>';
   var offers = D.entries.filter(function(e){ return e.eventId===ev.id && e.type==='offer'; });
   var reqs = D.entries.filter(function(e){ return e.eventId===ev.id && e.type==='request'; });
-  if (!offers.length && !reqs.length)
-    return '<div class="meta">配車：まだ登録がありません</div>';
   var assignOf = {};
   D.assignments.forEach(function(a){ assignOf[a.requestId] = a.offerId; });
-  var offerById = {};
-  offers.forEach(function(o){ offerById[o.id] = o; });
-  var lines = offers.map(function(o){
-    var riders = reqs.filter(function(r){ return assignOf[r.id] === o.id; });
-    var used = riders.reduce(function(sum, r){ return sum + r.seats; }, 0);
-    return '<div class="driverline">' + ICON_CAR + ' ' + esc(shortFam(o.family)) + '（残り' + Math.max(0, o.seats - used) + '席）'
-      + (riders.length ? ' ← ' + riders.map(function(r){ return esc(shortFam(r.family)); }).join('、') : '')
-      + '</div>';
-  }).join('');
-  var undecided = reqs.filter(function(r){ return !assignOf[r.id]; });
-  if (undecided.length)
-    lines += '<div class="line" style="color:#ef6c00">未決定：'
-      + undecided.map(function(r){ return esc(shortFam(r.family)); }).join('、') + '</div>';
   var offerSeats = offers.reduce(function(sum, o){ return sum + o.seats; }, 0);
   var reqSeats = reqs.reduce(function(sum, r){ return sum + r.seats; }, 0);
-  var assignedSeats = reqs.filter(function(r){ return assignOf[r.id]; })
-                          .reduce(function(sum, r){ return sum + r.seats; }, 0);
-  return '<div class="seats">'
-    + '<div><div style="color:#ef6c00">' + ICON_PEOPLE + '</div><div class="lab">乗りたい</div>'
-    + '<div class="num" style="color:#ef6c00">' + reqSeats + '席</div></div>'
-    + '<div><div style="color:#2e7d32">' + ICON_CAR_BIG + '</div><div class="lab">運転できます</div>'
-    + '<div class="num" style="color:#2e7d32">' + offerSeats + '席</div></div>'
-    + '<div><div style="color:#888"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6 3a2 2 0 0 1 2 2v8h9a2 2 0 0 1 2 2v2H8a2 2 0 0 1-2-2z"/></svg></div><div class="lab">空き</div>'
-    + '<div class="num" style="color:' + (offerSeats - reqSeats < 0 ? '#c62828' : '#555') + '">'
-    + (offerSeats - reqSeats) + '席</div></div>'
-    + '</div>'
+  var undecided = reqs.filter(function(r){ return !assignOf[r.id]; });
+  var undecidedSeats = undecided.reduce(function(sum, r){ return sum + r.seats; }, 0);
+  var assignedSeats = reqSeats - undecidedSeats;
+  var band;
+  if (!offers.length && !reqs.length)
+    band = '<div class="statusband none">配車：まだ登録がありません</div>';
+  else if (undecidedSeats > Math.max(0, offerSeats - assignedSeats))
+    band = '<div class="statusband warn">配車：あと'
+      + (undecidedSeats - Math.max(0, offerSeats - assignedSeats)) + '席必要です</div>';
+  else if (undecided.length)
+    band = '<div class="statusband warn">配車：未決定の家庭があります</div>';
+  else if (reqs.length)
+    band = '<div class="statusband ok">配車：✓ 全員乗れます</div>';
+  else
+    band = '<div class="statusband ok">配車：席に空きがあります</div>';
+  var lines = '';
+  if (reqs.length && !undecided.length){
+    lines = offers.map(function(o){
+      var riders = reqs.filter(function(r){ return assignOf[r.id] === o.id; });
+      if (!riders.length) return '';
+      return '<div class="driverline"><span style="color:#2e7d32">' + ICON_CAR + '</span> ' + esc(shortFam(o.family))
+        + ' ← ' + riders.map(function(r){ return esc(shortFam(r.family)); }).join('、') + '</div>';
+    }).join('');
+  }
+  return band
+    + (offers.length || reqs.length
+        ? '<div class="meta" style="margin-top:6px">乗りたい' + reqSeats + '席・運転できます'
+          + offerSeats + '席・空き' + (offerSeats - reqSeats) + '席</div>' : '')
     + lines
     + '<div class="btns"><button class="plain" onclick="showTab(\'recruit\')">配車を入力する</button></div>';
 }
@@ -473,7 +477,7 @@ function pastRowsHtml(){
           ? ' <span style="color:#c62828;font-weight:bold">中止</span>' : '')
       + '</div>'
       + '<div style="color:#777;font-size:13px">'
-      + (name !== '練習' ? esc(name) + (place ? '・' : '') : '') + esc(place || '') + '</div>'
+      + (name !== '練習' ? esc(name) + (place ? '・' : '') : '') + esc(displayPlace(place || '')) + '</div>'
       + rideInfoHtml(e.date)
       + videoLinksHtml(e.date)
       + (cleanDesc(e.description)
@@ -487,6 +491,11 @@ function pastRowsHtml(){
 function cleanDesc(d){
   return String(d || '').replace(/出席状況はBandで確認可能です。?/g, '')
     .replace(/\(小山コーチ 登録\)/g, '').trim();
+}
+function daysUntilLabel(date){
+  var today = new Date(); today.setHours(0,0,0,0);
+  var diff = Math.round((new Date(date + 'T00:00:00') - today) / 86400000);
+  return diff === 0 ? '今日' : diff === 1 ? '明日' : 'あと' + diff + '日';
 }
 function homeHtml(){
   var items = mergedSchedule();
@@ -503,37 +512,56 @@ function homeHtml(){
     h += '<div class="card next">'
       + (cancelled ? '<div style="background:#c62828;color:#fff;text-align:center;'
           + 'font-size:20px;font-weight:bold;letter-spacing:.3em;padding:8px 0 8px .3em">中止</div>' : '')
-      + '<div class="next-top' + ((next.kind === '試合' || location.search.indexOf('match') >= 0) ? ' match' : '') + '"><h2>次の予定</h2>';
-    h += '<div style="font-size:19px;font-weight:bold">'
-      + fmtDate(next.date) + (next.time ? ' ' + esc(next.time) + '集合' : '') + '</div>'
-      + (next.place ? '<div style="font-size:19px;font-weight:bold;margin-top:2px"><a href="https://www.google.com/maps/search/'
-          + encodeURIComponent(next.place.indexOf('アーバン') === 0 ? '和光スポーツアイランド' : next.place)
-          + '" target="_blank" rel="noopener" style="color:#2e7d32;text-decoration:none">'
-          + esc(next.place) + ' ' + ICON_PIN + '</a></div>' : '')
-      + (next.name && next.name !== '練習' ? '<div class="meta">' + esc(next.name) + '</div>' : '')
-      + '';
+      + '<div class="next-top' + ((next.kind === '試合' || location.search.indexOf('match') >= 0) ? ' match' : '')
+      + '" style="padding-bottom:' + (next.description && cleanDesc(next.description) ? '16' : '8') + 'px">'
+      + '<h2 style="display:flex;justify-content:space-between;align-items:center"><span>次の予定</span>'
+      + '<span style="font-size:13px;font-weight:normal">' + daysUntilLabel(next.date) + '</span></h2>';
+    var ndd = new Date(next.date + 'T00:00:00');
+    h += '<div style="display:flex;gap:14px;align-items:center">'
+      + '<div class="datebadge" style="width:58px;padding:8px 0 6px"><div class="d" style="font-size:26px">'
+      + ndd.getDate() + '</div><div class="w">' + '日月火水木金土'[ndd.getDay()] + '曜日</div></div>'
+      + '<div style="flex:1;min-width:0">'
+      + '<div><span class="kindpill" style="background:' + (next.kind === '試合' ? '#fdebd7' : '#e2f0e2')
+      + ';color:' + kindColor(next.kind) + '">' + next.kind + '</span> '
+      + (next.kind === '試合' && next.name && next.name !== '練習'
+          ? '<span style="font-size:18px;font-weight:bold">' + esc(next.name) + '</span>'
+          : (next.place
+              ? '<a href="https://www.google.com/maps/search/'
+                + encodeURIComponent(next.place.indexOf('アーバン') === 0 ? '和光スポーツアイランド' : next.place)
+                + '" target="_blank" rel="noopener" style="color:#222;text-decoration:none;font-size:18px;font-weight:bold">'
+                + esc(displayPlace(next.place)) + ' ' + ICON_PIN + '</a>' : ''))
+      + '</div>'
+      + '<div class="meta" style="margin:3px 0 0">'
+      + (next.time ? esc(next.time) + '集合' : '')
+      + (next.practice ? '・' + next.kind + esc(next.practice) : '')
+      + (next.kind === '試合' && next.place
+          ? '・<a href="https://www.google.com/maps/search/'
+            + encodeURIComponent(next.place.indexOf('アーバン') === 0 ? '和光スポーツアイランド' : next.place)
+            + '" target="_blank" rel="noopener" style="color:#2e7d32;text-decoration:none">'
+            + esc(displayPlace(next.place)) + ' ' + ICON_PIN + '</a>' : '')
+      + '</div>'
+      + '</div></div>';
     if (cancelled && next.practice){
-      h += '<div class="meta" style="border-top:1px solid rgba(255,255,255,.35);margin-top:8px;padding-top:8px;'
+      h += '<div class="meta" style="border-top:1px solid #eee;margin-top:8px;padding-top:8px;'
         + '">'
         + ICON_CLOCK + ' 練習 ' + esc(next.practice) + '</div>';
     }
     if (!cancelled){
-      h += '<div class="meta" style="border-top:1px solid rgba(255,255,255,.35);margin-top:8px;padding-top:8px">'
-        + (next.practice ? ICON_CLOCK + ' 練習 ' + esc(next.practice) + '　|　' : '')
+      h += '<div class="meta" style="border-top:1px solid #eee;margin-top:10px;padding-top:8px">'
         + ICON_CLOUD + ' <span id="weather">天気を読み込み中…</span></div>';
       setTimeout(function(){ loadWeather(next.date); }, 0);
     }
     if (next.description){
       var desc = cleanDesc(next.description);
       if (desc)
-        h += '<details style="margin-top:10px;border-top:1px solid rgba(255,255,255,.35);padding-top:8px">'
+        h += '<details style="margin-top:10px;border-top:1px solid #eee;padding-top:8px">'
           + '<summary style="cursor:pointer;font-size:14px">Bandの詳細</summary>'
           + '<div style="font-size:14px;line-height:1.7;white-space:pre-wrap;margin-top:6px">'
           + esc(desc) + '</div></details>';
     }
     h += '</div>';
     if (!cancelled && ev)
-      h += '<div class="next-ride"><h3>配車</h3>' + rideStatusHtml(ev) + '</div>';
+      h += '<div class="next-ride">' + rideStatusHtml(ev) + '</div>';
     h += '</div>';
     var rest = items.slice(1);
     if (rest.length){
@@ -552,8 +580,8 @@ function homeHtml(){
         var placeLink = it.place
           ? '<a href="https://www.google.com/maps/search/'
             + encodeURIComponent(it.place.indexOf('アーバン') === 0 ? '和光スポーツアイランド' : it.place)
-            + '" target="_blank" rel="noopener" style="color:#2e7d32;text-decoration:none">'
-            + esc(it.place) + ' ' + ICON_PIN + '</a>' : '';
+            + '" target="_blank" rel="noopener" style="color:#222;text-decoration:none;font-weight:bold">'
+            + esc(displayPlace(it.place)) + ' ' + ICON_PIN + '</a>' : '';
         var line2 = it.name !== '練習'
           ? esc(it.name) + (placeLink ? '・' + placeLink : '')
           : placeLink;
@@ -564,11 +592,15 @@ function homeHtml(){
           + '<div class="datebadge"><div class="d">' + dd.getDate() + '</div>'
           + '<div class="w">' + '日月火水木金土'[dd.getDay()] + '</div></div>'
           + '<div style="flex:1;min-width:0">'
-          + '<div><span class="kindpill" style="background:' + pillBg + ';color:' + pillFg + '">' + esc(label) + '</span>'
-          + '<b>' + (it.time ? esc(it.time) + '集合' : '') + '</b>'
+          + '<div><span class="kindpill" style="background:' + pillBg + ';color:' + pillFg + '">' + esc(label) + '</span> '
+          + (type === '試合' && it.name && it.name !== '練習'
+              ? '<b>' + esc(it.name) + '</b>' : placeLink)
           + (itCancelled ? ' <span style="color:#c62828;font-weight:bold">中止</span>' : '') + '</div>'
           + '<div style="color:#777;font-size:13px">'
-          + (it.practice ? type + esc(it.practice) + (line2 ? '・' : '') : '') + line2 + '</div>'
+          + (it.time ? esc(it.time) + '集合' : '')
+          + (it.practice ? '・' + type + esc(it.practice) : '')
+          + (type === '試合' && placeLink ? '・' + placeLink : '')
+          + '</div>'
           + '</div>'
           + (it.ev && priceOf(it.ev.place) > 0 && !itCancelled
               ? '<span style="color:#2e7d32">' + ICON_CAR + '</span>' : '')
@@ -777,6 +809,10 @@ function recruitHtml(){
     D.places.forEach(function(p){ if (p.name === ev.place) pl = p; });
     var dd = new Date(ev.date + 'T00:00:00');
     var si = statusInfo(ev, offers, reqs, assignOf);
+    var kindLabel = '練習';
+    (D.bandEvents || []).forEach(function(e){
+      if (e.date === ev.date && bandKind(e) === '試合') kindLabel = '試合';
+    });
     h += '<div class="card">'
        + (si ? '<div style="background:' + si[0] + ';color:#fff;font-weight:bold;font-size:14px;'
              + 'margin:-18px -18px 12px;padding:7px 18px;border-radius:18px 18px 0 0'
@@ -784,33 +820,30 @@ function recruitHtml(){
        + '<div class="datebadge"><div class="d">' + dd.getDate() + '</div>'
        + '<div class="w">' + '日月火水木金土'[dd.getDay()] + '</div></div>'
        + '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:bold">'
-       + esc(ev.place)
+       + '<a href="https://www.google.com/maps/search/'
+       + encodeURIComponent(ev.place.indexOf('アーバン') === 0 || ev.place.indexOf('和光') === 0 ? '和光スポーツアイランド' : ev.place)
+       + '" target="_blank" rel="noopener" style="color:#222;text-decoration:none">'
+       + esc(displayPlace(ev.place)) + ' ' + ICON_PIN + '</a>'
        + (ev.status==='実施済み' ? '（実施済み）' : '')
-       + '</div><div class="meta">'
+       + '</div><div class="meta" style="margin:2px 0 0">'
        + (ev.meetTime ? '集合 ' + esc(ev.meetTime) : '')
        + (ev.meetTime && ev.practiceTime ? '　' : '')
-       + (ev.practiceTime ? '練習 ' + esc(ev.practiceTime) : '')
-       + ((ev.meetTime || ev.practiceTime) ? '　' : '')
+       + (ev.practiceTime ? kindLabel + ' ' + esc(ev.practiceTime) : '')
+       + '</div><div class="meta" style="margin:1px 0 0">'
+       + (pl && (pl.distance || pl.travel)
+            ? esc(pl.distance) + (pl.distance && pl.travel ? '・' : '') + esc(pl.travel) + '・' : '')
        + (priceOf(ev.place) > 0 ? '往復' + priceOf(ev.place) + '円' : '近いため配車は無しです')
        + '</div>'
-       + (pl && (pl.distance || pl.travel)
-            ? '<div class="meta">赤塚小から' + esc(pl.distance)
-              + (pl.distance && pl.travel ? '・' : '') + esc(pl.travel) + '</div>' : '')
        + '</div></div>'
        + bandDescHtml(ev.date)
        + (priceOf(ev.place) > 0 && ev.status === '調整中' ? statusBandHtml(ev, offers, reqs, assignOf) : '')
-       + (ev.status!=='実施済み' && priceOf(ev.place) > 0
-            ? '<div style="font-size:13px;margin-bottom:8px">'
-              + (deadlinePassed(ev.date, 1)
-                  ? '<span style="color:#bbb">割り当て締切：' + deadlineOf(ev.date, 1) + '（済み）</span>'
-                  : '割り当て締切：' + deadlineOf(ev.date, 1))
-              + '</div>' : '');
+       + '';
     if (ev.status !== '実施済み' && ev.status !== '中止' && priceOf(ev.place) > 0){
       h += '<div class="btns"><button class="orange" onclick="entryForm(' + ev.id + ',\'request\')">'
          + '<span class="en">乗りたい</span></button>'
          + '<button class="green" onclick="entryForm(' + ev.id + ',\'offer\')">'
          + '<span class="en">運転できます</span></button></div>'
-         + '<div style="display:flex;gap:8px;font-size:12px;text-align:center;margin-top:4px">'
+         + '<div style="display:flex;gap:8px;font-size:12px;text-align:center;margin-top:3px">'
          + '<div style="flex:1">' + (deadlinePassed(ev.date, 3)
               ? '<span style="color:#bbb">' + deadlineOf(ev.date, 3) + 'まで（〆切済み）</span>'
               : deadlineOf(ev.date, 3) + 'まで') + '</div>'
@@ -827,7 +860,7 @@ function recruitHtml(){
       for (var i=0;i<o.seats;i++)
         dots += '<span style="display:inline-block;width:11px;height:11px;border-radius:50%;margin-left:4px;vertical-align:-1px;'
               + (i<used ? 'background:#2e7d32' : 'border:1.5px solid #bbb;background:#fff') + '"></span>';
-      h += '<div class="driverline"><div class="row"><span>' + ICON_CAR + ' ' + esc(shortFam(o.family))
+      h += '<div class="driverline"><div class="row"><span><span style="color:#2e7d32">' + ICON_CAR + '</span> ' + esc(shortFam(o.family))
          + '（空き' + left + '席・' + esc(o.leg) + '）' + dots + '</span>'
          + (ev.status==='調整中' && (!myFamily() || myFamily()===o.family)
               ? '<button class="cancel" onclick="delEntry(' + o.id + ')">取消</button>' : '')
@@ -860,7 +893,7 @@ function recruitHtml(){
          + 'padding:7px 20px;font-weight:bold;font-size:14px">'
          + '<svg width="15" height="15" viewBox="0 0 24 24" fill="#2e7d32" style="vertical-align:-2px"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8zM19 15l.9 3.1L23 19l-3.1.9L19 23l-.9-3.1L15 19l3.1-.9z"/></svg> '
          + 'おすすめ割り当て</button>'
-         + '<div style="font-size:11px;color:#999;margin-top:3px">過去の組み合わせと運転の負担から自動で振り分けます</div></div>';
+         + '</div>';
     if (undecided.length)
       h += '<div style="background:#fff4e8;border-radius:12px;padding:6px 12px;margin:8px 0">';
     undecided.forEach(function(r){
