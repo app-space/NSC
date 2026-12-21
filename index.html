@@ -1002,7 +1002,7 @@ function settleHtml(){
         }).sort(function(a,b){ return a.date < b.date ? -1 : 1; });
         h += '<div style="background:#fafafa;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:13px;line-height:1.9">'
            + (rel.length ? rel.map(function(r){
-               return fmtDate(r.date) + ' ' + esc(r.place) + '（' + esc(r.leg) + '）'
+               return fmtDate(r.date) + ' ' + esc(displayPlace(r.place)) + '（' + esc(r.leg) + '）'
                  + esc(shortFam(r.rider)) + ' → ' + esc(shortFam(r.driver))
                  + ' ' + r.amount.toLocaleString() + '円';
              }).join('<br>') : '内訳はありません')
