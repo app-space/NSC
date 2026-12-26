@@ -573,7 +573,7 @@ function homeHtml(){
           + esc(desc) + '</div></details>';
     }
     h += '</div>';
-    if (!cancelled && ev)
+    if (!cancelled && ev && priceOf(ev.place) > 0)
       h += '<div class="next-ride">' + rideStatusHtml(ev) + '</div>';
     h += '</div>';
     var rest = items.slice(1);
