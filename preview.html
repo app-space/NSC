@@ -905,7 +905,8 @@ function recruitHtml(){
       }
       h += '</div>';
     });
-    if (ev.status==='調整中' && undecided.length && offers.length)
+    if (ev.status==='調整中' && undecided.length && offers.length
+        && reqs.reduce(function(a,r){return a+r.seats;},0) <= offers.reduce(function(a,o){return a+o.seats;},0))
       h += '<div style="text-align:center;margin:10px 0 4px"><button onclick="recommendAssign(' + ev.id + ')" '
          + 'style="background:#eef7f0;color:#14532d;border:1.5px solid #2e7d32;border-radius:999px;'
          + 'padding:7px 20px;font-weight:bold;font-size:14px">'
@@ -1103,7 +1104,7 @@ function recommendAssign(evId){
   var offers = D.entries.filter(function(e){ return e.eventId===evId && e.type==='offer'; });
   var reqs = D.entries.filter(function(e){ return e.eventId===evId && e.type==='request'; });
   var undecided = reqs.filter(function(r){ return !assignOf[r.id]; })
-                      .sort(function(a,b){ return b.seats - a.seats; });
+                      .sort(function(a,b){ return a.id - b.id; }); // 登録順
   var pair = {}, driveCount = {};
   (D.records||[]).forEach(function(r){
     pair[r.rider+'|'+r.driver] = (pair[r.rider+'|'+r.driver]||0) + 1;
