@@ -861,7 +861,7 @@ function recruitHtml(){
               : deadlineOf(ev.date, 2) + 'まで') + '</div></div>'
          + (undecided.length
               ? '<div style="font-size:12px;text-align:center;color:#666;margin-top:6px">'
-                + '配車の組み合わせは ' + deadlineOf(ev.date, 2) + ' 21時ごろ自動で決定します</div>'
+                + '組み合わせ決定：' + deadlineOf(ev.date, 2) + ' 21時ごろ</div>'
               : '');
       if (window.formEvent === ev.id) h += formHtml(ev.id, window.formType);
     }
