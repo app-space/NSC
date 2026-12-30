@@ -290,7 +290,7 @@ function rideStatusHtml(ev){
   D.assignments.forEach(function(a){ assignOf[a.requestId] = a.offerId; });
   var offerSeats = offers.reduce(function(sum, o){ return sum + o.seats; }, 0);
   var reqSeats = reqs.reduce(function(sum, r){ return sum + r.seats; }, 0);
-  var undecided = reqs.filter(function(r){ return reassign || !assignOf[r.id]; });
+  var undecided = reqs.filter(function(r){ return !assignOf[r.id]; });
   var undecidedSeats = undecided.reduce(function(sum, r){ return sum + r.seats; }, 0);
   var assignedSeats = reqSeats - undecidedSeats;
   var band;
@@ -825,7 +825,7 @@ function recruitHtml(){
     }
     var offers = D.entries.filter(function(e){ return e.eventId===ev.id && e.type==='offer'; });
     var reqs = D.entries.filter(function(e){ return e.eventId===ev.id && e.type==='request'; });
-    var undecided = reqs.filter(function(r){ return reassign || !assignOf[r.id]; });
+    var undecided = reqs.filter(function(r){ return !assignOf[r.id]; });
     var pl = null;
     D.places.forEach(function(p){ if (p.name === ev.place) pl = p; });
     var dd = new Date(ev.date + 'T00:00:00');
